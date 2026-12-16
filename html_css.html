@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Management System | Laravel + HTML + CSS + Bootstrap</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--navy:#14264d;--blue:#2563eb}
+body{background:#f5f7fb;color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{background:linear-gradient(120deg,#14264d,#2563eb);color:#fff;padding:52px 0}
+.hero p{color:#e6edff;max-width:850px}.wrap{max-width:1180px}
+.doc-grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px}
+.side,.section{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px #17203308}
+.side{padding:18px;height:max-content;position:sticky;top:16px}.side a{display:block;padding:6px 8px;color:#334155;text-decoration:none;border-radius:7px;font-size:14px}.side a:hover{background:#eff6ff;color:var(--blue)}
+.section{padding:25px;margin-bottom:18px;scroll-margin-top:20px}h2{font-size:1.45rem;font-weight:750;margin-bottom:14px}h3{font-size:1.08rem;font-weight:700;margin:22px 0 9px}
+pre{position:relative;background:#111827;color:#e5e7eb;padding:18px;border-radius:10px;overflow:auto;font:13px/1.6 Consolas,monospace;white-space:pre}
+pre code{color:inherit}.copy{position:absolute;right:9px;top:9px;border:1px solid #64748b;background:#263449;color:white;padding:4px 9px;border-radius:6px;cursor:pointer}
+code.inline{background:#eef2f7;padding:2px 5px;border-radius:4px;color:#334155}
+.callout{padding:13px 16px;border-left:4px solid var(--blue);background:#eff6ff;border-radius:7px;margin:14px 0}.warning{background:#fff7ed;border-color:#ea580c}.good{background:#ecfdf5;border-color:#059669}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{padding:10px;border:1px solid var(--line);vertical-align:top}th{background:#f1f5f9}
+.pill{display:inline-block;padding:4px 10px;background:#eaf1ff;color:#1d4ed8;border-radius:20px;font-size:12px;font-weight:700}
+footer{color:var(--muted);padding:25px;text-align:center}
+@media(max-width:850px){.doc-grid{grid-template-columns:1fr}.side{position:static}.side .links{columns:2}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="container wrap">
+<span class="pill">MACHINE TEST PROJECT DOCUMENTATION</span>
+<h1 class="display-5 fw-bold mt-3">Employee Management System</h1>
+<p class="fs-5 mb-0">Laravel REST API + HTML + CSS + Bootstrap 5 + Vanilla JavaScript + MySQL. Same backend logic and features, with no React, no JSX and no frontend framework.</p>
+</div></header>
+<main class="container wrap py-4"><div class="doc-grid">
+<nav class="side"><strong class="d-block mb-2">Documentation</strong><div class="links">
+<a href="#overview">1. Requirements & flow</a><a href="#setup">2. Setup</a><a href="#database">3. Database & models</a><a href="#auth">4. Admin & authentication</a><a href="#api">5. Employee API</a><a href="#routes">6. Middleware & routes</a><a href="#test">7. Test APIs</a><a href="#frontend">8. Frontend structure</a><a href="#api-js">9. API helper</a><a href="#login">10. Login page</a><a href="#dashboard">11. Dashboard layout</a><a href="#employees">12. Employee CRUD</a><a href="#run">13. Run application</a><a href="#security">14. Security</a><a href="#checklist">15. Checklist</a><a href="#interview">16. Interview answers</a>
+</div></nav>
+<article>
+<section class="section" id="overview"><h2>1. Requirements & full-stack flow</h2>
+<p>Build an admin-only Employee Management System. The Super Admin logs in and manages employee records.</p>
+<table><tr><th>Feature</th><th>Implementation</th></tr>
+<tr><td>Authentication</td><td>Laravel Sanctum personal access token</td></tr><tr><td>Authorization</td><td>Super Admin role middleware</td></tr><tr><td>CRUD</td><td>Create, list, view, update and delete employees</td></tr><tr><td>Search</td><td>Name or email</td></tr><tr><td>Filter</td><td>Department</td></tr><tr><td>Pagination</td><td>Server-side Laravel pagination</td></tr><tr><td>Frontend</td><td>HTML5, custom CSS, Bootstrap 5 and vanilla JavaScript Fetch API</td></tr></table>
+<div class="callout"><b>Request flow:</b> HTML form → JavaScript Fetch request → Laravel API route → Sanctum authentication → Super Admin middleware → controller validation → Eloquent → MySQL → JSON response → JavaScript updates the Bootstrap UI.</div>
+<p><b>Important clarification:</b> HTML, CSS and Bootstrap create the interface, but JavaScript is required to call APIs, store the current UI state, submit forms and update the page without a full reload. This is still a framework-free frontend—there is no React or Vue.</p>
+</section>
+
+<section class="section" id="setup"><h2>2. Backend and frontend setup</h2>
+<h3>Laravel backend</h3>
+<pre><button class="copy">Copy</button><code>composer create-project laravel/laravel employee-api
+cd employee-api
+php artisan install:api
+php artisan make:model Employee -m
+php artisan make:controller Api/EmployeeController --api
+php artisan make:controller Api/AuthController
+php artisan make:middleware EnsureSuperAdmin
+php artisan make:seeder SuperAdminSeeder</code></pre>
+<p>Configure MySQL in <code class="inline">.env</code>:</p>
+<pre><button class="copy">Copy</button><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=employee_management
+DB_USERNAME=root
+DB_PASSWORD=</code></pre>
+<h3>Frontend folder</h3>
+<p>Keep the frontend separate from Laravel for a clean API-based architecture:</p>
+<pre><button class="copy">Copy</button><code>mkdir employee-frontend
+cd employee-frontend
+mkdir css js</code></pre>
+<p>No npm packages are required for this Bootstrap CDN-based frontend. You can open the HTML files using a local development server such as VS Code Live Server. Configure the API base URL in the JavaScript file.</p>
+</section>
+
+<section class="section" id="database"><h2>3. Database migration & models</h2>
+<p>In <code class="inline">database/migrations/xxxx_create_employees_table.php</code>:</p>
+<pre><button class="copy">Copy</button><code>public function up(): void
+{
+    Schema::create('employees', function (Blueprint $table) {
+        $table->id();
+        $table->string('name');
+        $table->string('email')->unique();
+        $table->string('phone')->nullable();
+        $table->string('department');
+        $table->decimal('salary', 10, 2)->default(0);
+        $table->date('joining_date');
+        $table->timestamps();
+    });
+}</code></pre>
+<p>In <code class="inline">app/Models/Employee.php</code>:</p>
+<pre><button class="copy">Copy</button><code>class Employee extends Model
+{
+    protected $fillable = [
+        'name', 'email', 'phone',
+        'department', 'salary', 'joining_date',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'joining_date' => 'date:Y-m-d',
+            'salary' => 'decimal:2',
+        ];
+    }
+}</code></pre>
+<p><b>বাংলায়:</b> <code class="inline">$fillable</code> হলো mass-assignment allow-list। Controller-এ validated data-ই model-এ পাঠাবে। Role বা অন্য privileged field employee form থেকে কখনো গ্রহণ করবে না।</p>
+<h3>Add role to users table</h3>
+<p>If the users migration has already run, create a new migration rather than editing the old executed migration:</p>
+<pre><button class="copy">Copy</button><code>php artisan make:migration add_role_to_users_table --table=users</code></pre>
+<pre><button class="copy">Copy</button><code>public function up(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('role')->default('user');
+    });
+}</code></pre>
+<p>Run <code class="inline">php artisan migrate</code>. In <code class="inline">app/Models/User.php</code>, include Sanctum's HasApiTokens trait and fillable fields:</p>
+<pre><button class="copy">Copy</button><code>use Laravel\\Sanctum\\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected $fillable = ['name', 'email', 'password', 'role'];
+    protected $hidden = ['password', 'remember_token'];
+}</code></pre>
+</section>
+
+<section class="section" id="auth"><h2>4. Super Admin seeder & authentication</h2>
+<p>In <code class="inline">database/seeders/SuperAdminSeeder.php</code>:</p>
+<pre><button class="copy">Copy</button><code>use App\\Models\\User;
+use Illuminate\\Support\\Facades\\Hash;
+
+public function run(): void
+{
+    User::updateOrCreate(
+        ['email' => 'admin@example.com'],
+        [
+            'name' => 'Super Admin',
+            'password' => Hash::make('Admin@12345'),
+            'role' => 'super_admin',
+        ]
+    );
+}</code></pre>
+<p>Run <code class="inline">php artisan db:seed --class=SuperAdminSeeder</code>.</p>
+<div class="callout warning"><b>Development credentials only:</b> admin@example.com / Admin@12345. Do not use this predictable password in production.</div>
+<h3>AuthController</h3>
+<pre><button class="copy">Copy</button><code>namespace App\\Http\\Controllers\\Api;
+
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\User;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Hash;
+
+class AuthController extends Controller
+{
+    public function login(Request $request)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = User::where('email', $data['email'])->first();
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        if ($user->role !== 'super_admin') {
+            return response()->json(['message' => 'Access denied'], 403);
+        }
+
+        $token = $user->createToken('admin-token')->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'user' => $user->only('id', 'name', 'email', 'role'),
+        ]);
+    }
+
+    public function me(Request $request)
+    {
+        return response()->json(
+            $request->user()->only('id', 'name', 'email', 'role')
+        );
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => 'Logged out successfully']);
+    }
+}</code></pre>
+</section>
+
+<section class="section" id="api"><h2>5. Employee CRUD API</h2>
+<p>In <code class="inline">app/Http/Controllers/Api/EmployeeController.php</code>:</p>
+<pre><button class="copy">Copy</button><code>namespace App\\Http\\Controllers\\Api;
+
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Employee;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Validator;
+use Illuminate\\Validation\\Rule;
+
+class EmployeeController extends Controller
+{
+    public function index(Request $request)
+    {
+        $employees = Employee::query()
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $term = $request->search;
+                $query->where(function ($q) use ($term) {
+                    $q->where('name', 'like', "%{$term}%")
+                      ->orWhere('email', 'like', "%{$term}%");
+                });
+            })
+            ->when($request->filled('department'), function ($query) use ($request) {
+                $query->where('department', $request->department);
+            })
+            ->latest()
+            ->paginate($request->integer('per_page', 10));
+
+        return response()->json($employees);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:employees,email'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'department' => ['required', 'string', 'max:100'],
+            'salary' => ['required', 'numeric', 'min:0'],
+            'joining_date' => ['required', 'date'],
+        ]);
+
+        return response()->json(Employee::create($validated), 201);
+    }
+
+    public function show(Employee $employee)
+    {
+        return response()->json($employee);
+    }
+
+    public function update(Request $request, Employee $employee)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required', 'email', 'max:255',
+                Rule::unique('employees', 'email')->ignore($employee->id),
+            ],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'department' => ['required', 'string', 'max:100'],
+            'salary' => ['required', 'numeric', 'min:0'],
+            'joining_date' => ['required', 'date'],
+        ]);
+
+        $employee->update($validated);
+
+        return response()->json($employee->fresh());
+    }
+
+    public function destroy(Employee $employee)
+    {
+        $employee->delete();
+
+        return response()->json(['message' => 'Employee deleted successfully']);
+    }
+}</code></pre>
+<div class="callout"><b>Why group search conditions?</b> The nested where groups name OR email. Without grouping, the OR condition can escape the department filter and return incorrect results.</div>
+</section>
+
+<section class="section" id="routes"><h2>6. Super Admin middleware & API routes</h2>
+<p>In <code class="inline">app/Http/Middleware/EnsureSuperAdmin.php</code>:</p>
+<pre><button class="copy">Copy</button><code>namespace App\\Http\\Middleware;
+
+use Closure;
+use Illuminate\\Http\\Request;
+use Symfony\\Component\\HttpFoundation\\Response;
+
+class EnsureSuperAdmin
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if ($request->user()?->role !== 'super_admin') {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        return $next($request);
+    }
+}</code></pre>
+<p>Laravel 11/12: register the alias in <code class="inline">bootstrap/app.php</code>:</p>
+<pre><button class="copy">Copy</button><code>use App\\Http\\Middleware\\EnsureSuperAdmin;
+use Illuminate\\Foundation\\Configuration\\Middleware;
+
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
+        'superadmin' => EnsureSuperAdmin::class,
+    ]);
+})</code></pre>
+<p>In <code class="inline">routes/api.php</code>:</p>
+<pre><button class="copy">Copy</button><code>use Illuminate\\Support\\Facades\\Route;
+use App\\Http\\Controllers\\Api\\AuthController;
+use App\\Http\\Controllers\\Api\\EmployeeController;
+
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::middleware('superadmin')->group(function () {
+        Route::apiResource('employees', EmployeeController::class);
+    });
+});</code></pre>
+<p>Check using <code class="inline">php artisan route:list --path=api</code>.</p>
+</section>
+
+<section class="section" id="test"><h2>7. Test APIs before building the frontend</h2>
+<p>Login with <code class="inline">POST /api/login</code>. Copy the token and add these headers to protected requests:</p>
+<pre><code>Accept: application/json
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN</code></pre>
+<table><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr>
+<tr><td>POST</td><td>/api/login</td><td>Login</td></tr><tr><td>GET</td><td>/api/me</td><td>Current user</td></tr><tr><td>POST</td><td>/api/logout</td><td>Logout</td></tr><tr><td>GET</td><td>/api/employees?search=ali&amp;department=IT&amp;page=1</td><td>List/search/filter</td></tr><tr><td>POST</td><td>/api/employees</td><td>Create</td></tr><tr><td>PUT</td><td>/api/employees/1</td><td>Update</td></tr><tr><td>DELETE</td><td>/api/employees/1</td><td>Delete</td></tr></table>
+<table><tr><th>Status</th><th>Meaning</th></tr><tr><td>200</td><td>Success</td></tr><tr><td>201</td><td>Created</td></tr><tr><td>401</td><td>Unauthenticated / invalid login</td></tr><tr><td>403</td><td>Authenticated but forbidden</td></tr><tr><td>404</td><td>Not found</td></tr><tr><td>422</td><td>Validation errors</td></tr></table>
+</section>
+
+<section class="section" id="frontend"><h2>8. Frontend structure (HTML, CSS, Bootstrap, JavaScript)</h2>
+<pre><code>employee-frontend/
+├── index.html
+├── login.html
+├── employees.html
+├── css/
+│   └── style.css
+└── js/
+    ├── config.js
+    ├── auth.js
+    └── employees.js</code></pre>
+<p>Use Bootstrap 5 via CDN in each HTML page. Include Bootstrap Icons if desired. All API communication is handled with the browser's built-in Fetch API; no Axios dependency is required.</p>
+<h3>css/style.css</h3>
+<pre><button class="copy">Copy</button><code>body {
+    background: #f5f7fb;
+    color: #172033;
+}
+.sidebar {
+    min-height: 100vh;
+    background: #14264d;
+}
+.sidebar .nav-link {
+    color: #dbeafe;
+    border-radius: .5rem;
+    margin-bottom: .35rem;
+}
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: #2563eb;
+    color: #fff;
+}
+.content-card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .06);
+}
+.table thead th {
+    white-space: nowrap;
+    color: #475569;
+    background: #f8fafc;
+}
+.required::after {
+    content: " *";
+    color: #dc3545;
+}
+</code></pre>
+</section>
+
+<section class="section" id="api-js"><h2>9. Shared API helper</h2>
+<p>In <code class="inline">js/config.js</code>. This helper attaches the token, sets JSON headers and handles common API errors.</p>
+<pre><button class="copy">Copy</button><code>const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+function getToken() {
+    return localStorage.getItem('admin_token');
+}
+
+async function apiRequest(endpoint, options = {}) {
+    const headers = {
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+        ...options.headers,
+    };
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers,
+    });
+
+    const data = response.status === 204 ? null : await response.json();
+
+    if (response.status === 401) {
+        localStorage.removeItem('admin_token');
+        localStorage.removeItem('admin_user');
+        if (!location.pathname.endsWith('login.html')) {
+            location.href = 'login.html';
+        }
+    }
+
+    if (!response.ok) {
+        const error = new Error(data?.message || 'Request failed');
+        error.status = response.status;
+        error.data = data;
+        throw error;
+    }
+
+    return data;
+}</code></pre>
+<div class="callout warning"><b>Token storage:</b> localStorage is convenient for a machine test but is accessible to JavaScript. For a production first-party SPA, consider Sanctum cookie-based authentication with HttpOnly cookies, CSRF protection, HTTPS and correct stateful-domain configuration.</div>
+</section>
+
+<section class="section" id="login"><h2>10. Login page</h2>
+<p>In <code class="inline">login.html</code>. This page uses Bootstrap components and a small JavaScript submit handler.</p>
+<pre><button class="copy">Copy</button><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Admin Login&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+  &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="container min-vh-100 d-flex align-items-center justify-content-center"&gt;
+    &lt;div class="card content-card p-4 p-md-5 w-100" style="max-width:430px"&gt;
+      &lt;h2 class="fw-bold mb-1"&gt;Welcome back&lt;/h2&gt;
+      &lt;p class="text-secondary mb-4"&gt;Sign in to Employee Management&lt;/p&gt;
+      &lt;div id="loginAlert"&gt;&lt;/div&gt;
+      &lt;form id="loginForm"&gt;
+        &lt;div class="mb-3"&gt;
+          &lt;label class="form-label required"&gt;Email&lt;/label&gt;
+          &lt;input class="form-control form-control-lg" type="email" name="email" required&gt;
+        &lt;/div&gt;
+        &lt;div class="mb-3"&gt;
+          &lt;label class="form-label required"&gt;Password&lt;/label&gt;
+          &lt;input class="form-control form-control-lg" type="password" name="password" required&gt;
+        &lt;/div&gt;
+        &lt;button class="btn btn-primary btn-lg w-100" id="loginBtn"&gt;Sign in&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src="js/config.js"&gt;&lt;/script&gt;
+  &lt;script src="js/auth.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>js/auth.js</h3>
+<pre><button class="copy">Copy</button><code>const loginForm = document.querySelector('#loginForm');
+
+loginForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const button = document.querySelector('#loginBtn');
+    const alertBox = document.querySelector('#loginAlert');
+    const formData = new FormData(loginForm);
+    const payload = Object.fromEntries(formData.entries());
+
+    button.disabled = true;
+    button.textContent = 'Signing in...';
+    alertBox.innerHTML = '';
+
+    try {
+        const data = await apiRequest('/login', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+
+        localStorage.setItem('admin_token', data.token);
+        localStorage.setItem('admin_user', JSON.stringify(data.user));
+        location.href = 'index.html';
+    } catch (error) {
+        alertBox.innerHTML = `
+          <div class="alert alert-danger" role="alert">
+            ${escapeHtml(error.message)}
+          </div>`;
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Sign in';
+    }
+});
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;',
+        '"': '&quot;', "'": '&#039;',
+    })[char]);
+}</code></pre>
+<p>The <code class="inline">escapeHtml</code> helper is important whenever untrusted text is inserted into HTML. Prefer DOM <code class="inline">textContent</code> for rendering user-provided values.</p>
+</section>
+
+<section class="section" id="dashboard"><h2>11. Dashboard & navigation layout</h2>
+<p>In <code class="inline">index.html</code>. This gives a simple responsive Bootstrap sidebar and dashboard cards.</p>
+<pre><button class="copy">Copy</button><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Admin Dashboard&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+  &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;nav class="navbar navbar-dark bg-primary d-lg-none"&gt;
+  &lt;div class="container-fluid"&gt;
+    &lt;button class="navbar-toggler" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu"&gt;
+      &lt;span class="navbar-toggler-icon"&gt;&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;span class="navbar-brand"&gt;Employee Admin&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;
+&lt;div class="container-fluid"&gt;
+  &lt;div class="row"&gt;
+    &lt;aside class="col-lg-2 d-none d-lg-block sidebar p-3"&gt;
+      &lt;h5 class="text-white mb-4"&gt;Employee Admin&lt;/h5&gt;
+      &lt;a class="nav-link active" href="index.html"&gt;Dashboard&lt;/a&gt;
+      &lt;a class="nav-link" href="employees.html"&gt;Employees&lt;/a&gt;
+      &lt;button class="btn btn-outline-light w-100 mt-4" id="logoutBtn"&gt;Logout&lt;/button&gt;
+    &lt;/aside&gt;
+    &lt;main class="col-lg-10 p-3 p-md-4"&gt;
+      &lt;div class="d-flex justify-content-between align-items-center mb-4"&gt;
+        &lt;div&gt;&lt;h2 class="fw-bold mb-0"&gt;Dashboard&lt;/h2&gt;
+        &lt;small class="text-secondary" id="welcomeText"&gt;&lt;/small&gt;&lt;/div&gt;
+        &lt;button class="btn btn-outline-primary d-lg-none" id="logoutBtnMobile"&gt;Logout&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="row g-3"&gt;
+        &lt;div class="col-md-6"&gt;&lt;div class="card content-card p-4"&gt;
+          &lt;h6 class="text-secondary"&gt;Employee Management&lt;/h6&gt;
+          &lt;p class="mb-3"&gt;Create, search, update and manage employees.&lt;/p&gt;
+          &lt;a href="employees.html" class="btn btn-primary"&gt;Manage employees&lt;/a&gt;
+        &lt;/div&gt;&lt;/div&gt;
+        &lt;div class="col-md-6"&gt;&lt;div class="card content-card p-4"&gt;
+          &lt;h6 class="text-secondary"&gt;Admin access&lt;/h6&gt;
+          &lt;p class="mb-0"&gt;Employee management is restricted to the Super Admin.&lt;/p&gt;
+        &lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/main&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;script src="js/config.js"&gt;&lt;/script&gt;
+&lt;script src="js/auth.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>Dashboard authentication and logout code</h3>
+<p>Add this to <code class="inline">js/auth.js</code> below the login handler:</p>
+<pre><button class="copy">Copy</button><code>function requireAdminPage() {
+    if (!getToken()) {
+        location.href = 'login.html';
+        return false;
+    }
+    const user = JSON.parse(localStorage.getItem('admin_user') || 'null');
+    const welcome = document.querySelector('#welcomeText');
+    if (welcome && user) welcome.textContent = `Welcome, ${user.name}`;
+    return true;
+}
+
+async function logout() {
+    try {
+        await apiRequest('/logout', { method: 'POST' });
+    } catch (error) {
+        // The local session is cleared even if the token has expired.
+    } finally {
+        localStorage.removeItem('admin_token');
+        localStorage.removeItem('admin_user');
+        location.href = 'login.html';
+    }
+}
+
+document.querySelectorAll('#logoutBtn, #logoutBtnMobile')
+    .forEach((button) => button?.addEventListener('click', logout));
+
+if (location.pathname.endsWith('/index.html') ||
+    location.pathname.endsWith('/employees.html')) {
+    requireAdminPage();
+}</code></pre>
+</section>
+
+<section class="section" id="employees"><h2>12. Employee list, search, filter, pagination & CRUD</h2>
+<p>In <code class="inline">employees.html</code>. The modal is reused for both create and edit operations. The table is populated dynamically from the Laravel API.</p>
+<pre><button class="copy">Copy</button><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Employees&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+  &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="container-fluid py-4 px-3 px-lg-4"&gt;
+  &lt;div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"&gt;
+    &lt;div&gt;&lt;h2 class="fw-bold mb-0"&gt;Employees&lt;/h2&gt;
+    &lt;p class="text-secondary mb-0"&gt;Manage employee records&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="d-flex gap-2"&gt;
+      &lt;a href="index.html" class="btn btn-outline-secondary"&gt;Dashboard&lt;/a&gt;
+      &lt;button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#employeeModal" id="addEmployeeBtn"&gt;+ Add Employee&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div id="pageAlert"&gt;&lt;/div&gt;
+  &lt;div class="card content-card p-3 p-md-4"&gt;
+    &lt;div class="row g-2 mb-3"&gt;
+      &lt;div class="col-md-8"&gt;
+        &lt;input id="searchInput" class="form-control" placeholder="Search by name or email"&gt;
+      &lt;/div&gt;
+      &lt;div class="col-md-4"&gt;
+        &lt;select id="departmentFilter" class="form-select"&gt;
+          &lt;option value=""&gt;All departments&lt;/option&gt;
+          &lt;option&gt;IT&lt;/option&gt;&lt;option&gt;HR&lt;/option&gt;
+          &lt;option&gt;Finance&lt;/option&gt;&lt;option&gt;Sales&lt;/option&gt;
+          &lt;option&gt;Marketing&lt;/option&gt;&lt;option&gt;Operations&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="table-responsive"&gt;
+      &lt;table class="table table-hover align-middle"&gt;
+        &lt;thead&gt;&lt;tr&gt;
+          &lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Department&lt;/th&gt;
+          &lt;th&gt;Phone&lt;/th&gt;&lt;th&gt;Salary&lt;/th&gt;&lt;th&gt;Actions&lt;/th&gt;
+        &lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody id="employeeTableBody"&gt;
+          &lt;tr&gt;&lt;td colspan="6" class="text-center py-4"&gt;Loading...&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+    &lt;div class="d-flex justify-content-between align-items-center flex-wrap gap-2"&gt;
+      &lt;small id="paginationInfo" class="text-secondary"&gt;&lt;/small&gt;
+      &lt;div class="btn-group"&gt;
+        &lt;button class="btn btn-outline-primary btn-sm" id="prevPage"&gt;Previous&lt;/button&gt;
+        &lt;button class="btn btn-outline-primary btn-sm" id="nextPage"&gt;Next&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="modal fade" id="employeeModal" tabindex="-1"&gt;
+  &lt;div class="modal-dialog modal-dialog-centered"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;form id="employeeForm"&gt;
+        &lt;div class="modal-header"&gt;
+          &lt;h5 class="modal-title" id="modalTitle"&gt;Add Employee&lt;/h5&gt;
+          &lt;button type="button" class="btn-close" data-bs-dismiss="modal"&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-body"&gt;
+          &lt;div id="formAlert"&gt;&lt;/div&gt;
+          &lt;input type="hidden" name="id" id="employeeId"&gt;
+          &lt;div class="mb-3"&gt;&lt;label class="form-label"&gt;Name&lt;/label&gt;
+            &lt;input class="form-control" name="name" required maxlength="255"&gt;&lt;/div&gt;
+          &lt;div class="mb-3"&gt;&lt;label class="form-label"&gt;Email&lt;/label&gt;
+            &lt;input class="form-control" type="email" name="email" required&gt;&lt;/div&gt;
+          &lt;div class="mb-3"&gt;&lt;label class="form-label"&gt;Phone&lt;/label&gt;
+            &lt;input class="form-control" name="phone"&gt;&lt;/div&gt;
+          &lt;div class="mb-3"&gt;&lt;label class="form-label"&gt;Department&lt;/label&gt;
+            &lt;select class="form-select" name="department" required&gt;
+              &lt;option value=""&gt;Choose department&lt;/option&gt;
+              &lt;option&gt;IT&lt;/option&gt;&lt;option&gt;HR&lt;/option&gt;
+              &lt;option&gt;Finance&lt;/option&gt;&lt;option&gt;Sales&lt;/option&gt;
+              &lt;option&gt;Marketing&lt;/option&gt;&lt;option&gt;Operations&lt;/option&gt;
+            &lt;/select&gt;&lt;/div&gt;
+          &lt;div class="mb-3"&gt;&lt;label class="form-label"&gt;Salary&lt;/label&gt;
+            &lt;input class="form-control" type="number" min="0" step="0.01" name="salary" required&gt;&lt;/div&gt;
+          &lt;div class="mb-3"&gt;&lt;label class="form-label"&gt;Joining date&lt;/label&gt;
+            &lt;input class="form-control" type="date" name="joining_date" required&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-footer"&gt;
+          &lt;button type="button" class="btn btn-light" data-bs-dismiss="modal"&gt;Cancel&lt;/button&gt;
+          &lt;button type="submit" class="btn btn-primary" id="saveEmployeeBtn"&gt;Save Employee&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="modal fade" id="deleteModal" tabindex="-1"&gt;
+  &lt;div class="modal-dialog modal-dialog-centered modal-sm"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;div class="modal-body p-4"&gt;
+        &lt;h5&gt;Delete employee?&lt;/h5&gt;
+        &lt;p class="text-secondary"&gt;This action cannot be undone.&lt;/p&gt;
+        &lt;div class="d-flex justify-content-end gap-2"&gt;
+          &lt;button class="btn btn-light" data-bs-dismiss="modal"&gt;Cancel&lt;/button&gt;
+          &lt;button class="btn btn-danger" id="confirmDeleteBtn"&gt;Delete&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;script src="js/config.js"&gt;&lt;/script&gt;
+&lt;script src="js/auth.js"&gt;&lt;/script&gt;
+&lt;script src="js/employees.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>js/employees.js — complete CRUD behaviour</h3>
+<pre><button class="copy">Copy</button><code>const tableBody = document.querySelector('#employeeTableBody');
+const employeeForm = document.querySelector('#employeeForm');
+const employeeModal = new bootstrap.Modal('#employeeModal');
+const deleteModal = new bootstrap.Modal('#deleteModal');
+
+let currentPage = 1;
+let lastPage = 1;
+let pageSize = 10;
+let deleteId = null;
+let searchTimer = null;
+
+function showAlert(target, message, type = 'success') {
+    target.innerHTML = '';
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type}`;
+    alert.textContent = message;
+    target.appendChild(alert);
+}
+
+async function loadEmployees() {
+    tableBody.innerHTML = `
+      <tr><td colspan="6" class="text-center py-4">Loading...</td></tr>`;
+
+    const params = new URLSearchParams({
+        page: currentPage,
+        per_page: pageSize,
+    });
+    const search = document.querySelector('#searchInput').value.trim();
+    const department = document.querySelector('#departmentFilter').value;
+    if (search) params.set('search', search);
+    if (department) params.set('department', department);
+
+    try {
+        const result = await apiRequest(`/employees?${params.toString()}`);
+        lastPage = result.last_page;
+        tableBody.replaceChildren();
+
+        if (!result.data.length) {
+            tableBody.innerHTML = `
+              <tr><td colspan="6" class="text-center text-secondary py-4">
+                No employees found.
+              </td></tr>`;
+        } else {
+            result.data.forEach((employee) => {
+                const tr = document.createElement('tr');
+                const values = [
+                    employee.name, employee.email, employee.department,
+                    employee.phone || '-', employee.salary,
+                ];
+
+                values.forEach((value) => {
+                    const td = document.createElement('td');
+                    td.textContent = value;
+                    tr.appendChild(td);
+                });
+
+                const actionCell = document.createElement('td');
+                const edit = document.createElement('button');
+                edit.className = 'btn btn-sm btn-outline-primary me-1';
+                edit.textContent = 'Edit';
+                edit.addEventListener('click', () => openEdit(employee));
+
+                const remove = document.createElement('button');
+                remove.className = 'btn btn-sm btn-outline-danger';
+                remove.textContent = 'Delete';
+                remove.addEventListener('click', () => openDelete(employee.id));
+
+                actionCell.append(edit, remove);
+                tr.appendChild(actionCell);
+                tableBody.appendChild(tr);
+            });
+        }
+
+        const from = result.total === 0 ? 0 : (result.current_page - 1) * result.per_page + 1;
+        const to = Math.min(result.current_page * result.per_page, result.total);
+        document.querySelector('#paginationInfo').textContent =
+            `Showing ${from}-${to} of ${result.total} employees`;
+        document.querySelector('#prevPage').disabled = currentPage <= 1;
+        document.querySelector('#nextPage').disabled = currentPage >= lastPage;
+    } catch (error) {
+        showAlert(document.querySelector('#pageAlert'), error.message, 'danger');
+        tableBody.replaceChildren();
+    }
+}
+
+function openCreate() {
+    employeeForm.reset();
+    document.querySelector('#employeeId').value = '';
+    document.querySelector('#modalTitle').textContent = 'Add Employee';
+    document.querySelector('#formAlert').innerHTML = '';
+    employeeModal.show();
+}
+
+function openEdit(employee) {
+    employeeForm.reset();
+    document.querySelector('#employeeId').value = employee.id;
+    for (const key of ['name', 'email', 'phone', 'department', 'salary', 'joining_date']) {
+        employeeForm.elements[key].value = employee[key] ?? '';
+    }
+    document.querySelector('#modalTitle').textContent = 'Edit Employee';
+    document.querySelector('#formAlert').innerHTML = '';
+    employeeModal.show();
+}
+
+employeeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const saveButton = document.querySelector('#saveEmployeeBtn');
+    const id = document.querySelector('#employeeId').value;
+    const formData = new FormData(employeeForm);
+    const payload = Object.fromEntries(formData.entries());
+    delete payload.id;
+
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving...';
+
+    try {
+        await apiRequest(id ? `/employees/${id}` : '/employees', {
+            method: id ? 'PUT' : 'POST',
+            body: JSON.stringify(payload),
+        });
+        employeeModal.hide();
+        showAlert(document.querySelector('#pageAlert'),
+            id ? 'Employee updated successfully.' : 'Employee created successfully.');
+        currentPage = 1;
+        await loadEmployees();
+    } catch (error) {
+        const box = document.querySelector('#formAlert');
+        if (error.status === 422 && error.data?.errors) {
+            const messages = Object.values(error.data.errors).flat().join(' ');
+            showAlert(box, messages, 'danger');
+        } else {
+            showAlert(box, error.message, 'danger');
+        }
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save Employee';
+    }
+});
+
+function openDelete(id) {
+    deleteId = id;
+    deleteModal.show();
+}
+
+document.querySelector('#confirmDeleteBtn').addEventListener('click', async () => {
+    if (!deleteId) return;
+    const button = document.querySelector('#confirmDeleteBtn');
+    button.disabled = true;
+
+    try {
+        await apiRequest(`/employees/${deleteId}`, { method: 'DELETE' });
+        deleteModal.hide();
+        showAlert(document.querySelector('#pageAlert'), 'Employee deleted successfully.');
+        deleteId = null;
+        if (currentPage > 1 && tableBody.children.length <= 1) currentPage--;
+        await loadEmployees();
+    } catch (error) {
+        showAlert(document.querySelector('#pageAlert'), error.message, 'danger');
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.querySelector('#prevPage').addEventListener('click', () => {
+    if (currentPage > 1) { currentPage--; loadEmployees(); }
+});
+document.querySelector('#nextPage').addEventListener('click', () => {
+    if (currentPage < lastPage) { currentPage++; loadEmployees(); }
+});
+document.querySelector('#departmentFilter').addEventListener('change', () => {
+    currentPage = 1;
+    loadEmployees();
+});
+document.querySelector('#searchInput').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        currentPage = 1;
+        loadEmployees();
+    }, 350);
+});
+document.querySelector('#addEmployeeBtn').addEventListener('click', openCreate);
+
+loadEmployees();</code></pre>
+<div class="callout"><b>Important:</b> this implementation builds table cells using <code class="inline">textContent</code> instead of interpolating employee values into <code class="inline">innerHTML</code>. That reduces the risk of HTML/script injection from untrusted employee data.</div>
+</section>
+
+<section class="section" id="run"><h2>13. Run the application</h2>
+<p>Terminal 1 — Laravel backend:</p>
+<pre><button class="copy">Copy</button><code>php artisan migrate
+php artisan db:seed --class=SuperAdminSeeder
+php artisan serve</code></pre>
+<p>Terminal 2 — serve frontend:</p>
+<p>Open the frontend folder with VS Code and use Live Server, or use another local static web server. Avoid opening HTML as a <code class="inline">file://</code> URL because browser origin/CORS behaviour can cause API issues.</p>
+<p>Typical URLs:</p>
+<ul><li>Laravel API: <code class="inline">http://127.0.0.1:8000/api</code></li><li>Frontend: the local URL provided by Live Server, commonly <code class="inline">http://127.0.0.1:5500</code></li></ul>
+<h3>CORS</h3>
+<p>Allow the exact frontend origin in Laravel's CORS configuration and allow the required methods and headers, including Authorization and Content-Type. Do not use wildcard origins with credentials in production.</p>
+</section>
+
+<section class="section" id="security"><h2>14. Security & production considerations</h2>
+<ul>
+<li>Frontend checks improve navigation only; Laravel must protect every employee endpoint.</li>
+<li>Validate all fields on the backend. Browser validation can be bypassed.</li>
+<li>Never trust a role sent by the browser. Read the role from the authenticated user.</li>
+<li>Use <code class="inline">$fillable</code> carefully and mass-assign only validated fields.</li>
+<li>Use <code class="inline">textContent</code> for untrusted strings. Avoid unsafe HTML interpolation.</li>
+<li>Use HTTPS in production and protect credentials and environment secrets.</li>
+<li>localStorage tokens are accessible to JavaScript. Consider cookie-based Sanctum auth for a first-party production SPA.</li>
+<li>Use pagination, indexes and query inspection as data grows.</li>
+<li>Handle empty states, loading, API errors and validation feedback.</li>
+</ul>
+</section>
+
+<section class="section" id="checklist"><h2>15. Machine-test checklist</h2>
+<ul>
+<li>Database migrations and Super Admin seeder run successfully.</li>
+<li>Valid admin can log in; invalid credentials are rejected.</li>
+<li>Unauthenticated requests cannot access employee endpoints.</li>
+<li>Non-admin users receive 403 on protected management endpoints.</li>
+<li>Create, list, edit and delete employee operations work.</li>
+<li>Duplicate email is rejected; update permits the current employee's own email.</li>
+<li>Search matches name and email.</li>
+<li>Department filter works together with search.</li>
+<li>Pagination changes the API result set.</li>
+<li>Bootstrap modal handles create and edit.</li>
+<li>Delete requires confirmation.</li>
+<li>Success, loading, empty and error states are visible.</li>
+<li>Frontend works on mobile and desktop.</li>
+</ul>
+<div class="callout good"><b>Suggested order:</b> Finish and test Laravel APIs in Postman first. Then create login, verify token flow, build employee listing, and finally add create/edit/delete, filters and pagination.</div>
+</section>
+
+<section class="section" id="interview"><h2>16. Interview questions & professional explanation</h2>
+<ol>
+<li>Why is JavaScript needed when the frontend uses HTML, CSS and Bootstrap?</li>
+<li>How does Fetch API send a Bearer token to Laravel?</li>
+<li>What is the difference between authentication and authorization?</li>
+<li>Why must Laravel authorize requests even if the page redirects users without a token?</li>
+<li>Why group name/email search conditions in a nested where closure?</li>
+<li>How does Laravel pagination work and what metadata does it return?</li>
+<li>How do you display Laravel 422 validation errors in the form?</li>
+<li>Why should user-provided values be inserted using textContent?</li>
+<li>What are the security trade-offs of storing tokens in localStorage?</li>
+<li>How would you improve this application for production?</li>
+</ol>
+<h3>Professional interview answer</h3>
+<p>“I developed an Employee Management System using Laravel REST APIs with a framework-free frontend built using HTML, CSS, Bootstrap 5 and vanilla JavaScript. Laravel Sanctum handles authentication, while role-based middleware restricts employee management to the Super Admin. I implemented validated Eloquent CRUD endpoints, search by employee name or email, department filtering and server-side pagination. The frontend communicates with the backend using the Fetch API and provides responsive forms, tables, modals, confirmation dialogs and feedback messages using Bootstrap.”</p>
+</section>
+</article></div></main>
+<footer>Employee Management System · Laravel + HTML + CSS + Bootstrap + Vanilla JavaScript</footer>
+<script>
+document.querySelectorAll('.copy').forEach((button) => {
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.parentElement.querySelector('code').innerText);
+      button.textContent = 'Copied!';
+    } catch { button.textContent = 'Select code'; }
+    setTimeout(() => button.textContent = 'Copy', 1400);
+  });
+});
+</script>
+</body>
+</html>
