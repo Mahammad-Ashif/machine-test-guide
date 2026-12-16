@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Management System — Laravel + React Machine Test Guide</title>
+<style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#172033;--muted:#5d687b;--line:#dce3ee;--blue:#2457d6;--blue2:#eaf0ff;--green:#087a55;--code:#101827;--codeink:#e6edf7;--orange:#a65309}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#14284d,#2457d6);color:#fff;padding:48px 24px}header .wrap,main{max-width:1120px;margin:auto}header h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.12;margin:0 0 14px}header p{max-width:800px;color:#e3eaff;margin:0;font-size:1.08rem}
+main{padding:28px 20px 70px}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+nav{position:sticky;top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;max-height:calc(100vh - 36px);overflow:auto}nav strong{display:block;margin-bottom:10px}nav a{display:block;color:#33415c;text-decoration:none;padding:5px 0;font-size:.92rem}nav a:hover{color:var(--blue)}
+article{min-width:0}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:25px;margin:0 0 22px;box-shadow:0 3px 12px #17203308}
+h2{font-size:1.65rem;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}h3{font-size:1.18rem;margin:25px 0 8px}h4{margin:18px 0 7px}p{margin:9px 0}ul,ol{padding-left:24px}li{margin:5px 0}.muted{color:var(--muted)}.callout{padding:13px 16px;border-left:4px solid var(--blue);background:var(--blue2);border-radius:7px;margin:15px 0}.warning{border-left-color:#d97706;background:#fff7e8}.success{border-left-color:var(--green);background:#eaf8f2}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;background:#edf1f7;padding:2px 5px;border-radius:4px}
+pre{position:relative;overflow:auto;background:var(--code);color:var(--codeink);padding:18px;border-radius:10px;line-height:1.5;font-size:.86rem;margin:12px 0 18px;white-space:pre}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.copy{position:absolute;right:9px;top:9px;border:1px solid #64748b;background:#26354b;color:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:.78rem}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.94rem}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}th{background:#f0f4fa}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e8efff;color:#234db5;font-size:.78rem;font-weight:700}.credentials{display:grid;grid-template-columns:1fr 1fr;gap:12px}.credential{border:1px solid var(--line);padding:13px;border-radius:9px}.credential b{display:block;overflow-wrap:anywhere}
+.flow{display:flex;flex-direction:column;align-items:center;gap:6px}.flow div{width:min(100%,570px);text-align:center;border:1px solid var(--line);background:#f7f9fd;border-radius:9px;padding:10px}.arrow{color:var(--blue);font-weight:bold}
+.checklist label{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #edf0f5}.checklist input{width:17px;height:17px;margin-top:5px}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}.credentials{grid-template-columns:1fr}main{padding:18px 12px 50px}.card{padding:18px}}
+@media print{body{background:#fff}.layout{display:block}nav{display:none}.card{box-shadow:none;break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}header{background:#fff;color:#111;padding:20px 0}header p{color:#333}.copy{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="pill">FULL STACK MACHINE TEST GUIDE</span>
+  <h1>Employee Management System</h1>
+  <p>Step-by-step project creation guide using Laravel, PHP, MySQL, React, Axios and Laravel Sanctum — including Super Admin seeding, protected CRUD APIs, frontend integration, testing and interview preparation.</p>
+</div></header>
+<main><div class="layout">
+<nav>
+<strong>Contents</strong>
+<a href="#overview">1. Project overview</a><a href="#architecture">2. Architecture & flow</a><a href="#setup">3. Project setup</a><a href="#database">4. Database & model</a><a href="#seeder">5. Super Admin seeder</a><a href="#auth">6. Authentication APIs</a><a href="#crud">7. Employee CRUD controller</a><a href="#routes">8. API routes & middleware</a><a href="#postman">9. Postman testing</a><a href="#react-setup">10. React setup</a><a href="#axios">11. Axios configuration</a><a href="#login">12. Login page</a><a href="#protected">13. Protected routes</a><a href="#dashboard">14. Dashboard</a><a href="#employees">15. Employee CRUD UI</a><a href="#run">16. Run the application</a><a href="#security">17. Security notes</a><a href="#checklist">18. Final checklist</a><a href="#interview">19. Interview questions</a><a href="#machine-test">20. Machine-test strategy</a>
+</nav>
+<article>
+
+<section class="card" id="overview">
+<h2>1. Project overview</h2>
+<p>Build a complete Employee Management System. A Super Admin logs in and manages employee records through a React interface backed by Laravel APIs and a MySQL database.</p>
+<h3>Functional requirements</h3>
+<ul><li>Super Admin login and logout.</li><li>Create, display, update and delete employees.</li><li>Search employees by name or email.</li><li>Filter employees by department.</li><li>Paginate employee records.</li><li>Protect employee APIs so only an authenticated Super Admin can use them.</li></ul>
+<h3>Technology stack</h3>
+<table><tr><th>Technology</th><th>Purpose</th></tr><tr><td>Laravel / PHP</td><td>Backend REST API</td></tr><tr><td>MySQL</td><td>Database</td></tr><tr><td>React.js</td><td>Frontend user interface</td></tr><tr><td>Axios</td><td>HTTP/API communication</td></tr><tr><td>Laravel Sanctum</td><td>API token authentication</td></tr><tr><td>CSS / Bootstrap / Tailwind</td><td>Frontend styling</td></tr></table>
+</section>
+
+<section class="card" id="architecture">
+<h2>2. Architecture and application flow</h2>
+<div class="flow">
+<div><b>React Login Page</b><br>Email and password</div><span class="arrow">↓</span>
+<div><b>Laravel Authentication API</b><br>Validate credentials and issue Sanctum token</div><span class="arrow">↓</span>
+<div><b>MySQL Users Table</b><br>Verify Super Admin account</div><span class="arrow">↓</span>
+<div><b>React Admin Dashboard</b><br>Protected employee management interface</div><span class="arrow">↓</span>
+<div><b>Laravel Middleware</b><br>Authentication + Super Admin authorization</div><span class="arrow">↓</span>
+<div><b>Controller → Eloquent ORM → MySQL</b><br>Employee CRUD, search, filtering and pagination</div><span class="arrow">↓</span>
+<div><b>JSON response → React state → UI</b></div>
+</div>
+<h3>Suggested folder structure</h3>
+<pre><code>employee-management/
+├── backend/
+│   └── Laravel application
+└── frontend/
+    └── React application</code></pre>
+<p>Keep the Laravel backend and React frontend as separate applications for this machine test.</p>
+</section>
+
+<section class="card" id="setup">
+<h2>3. Create Laravel project and configure MySQL</h2>
+<h3>Step 1 — Create Laravel application</h3>
+<pre><code>composer create-project laravel/laravel backend
+cd backend
+php artisan install:api</code></pre>
+<p><code>php artisan install:api</code> installs/configures API routing and Laravel Sanctum on current Laravel versions that support this installer (such as Laravel 11/12). For older Laravel versions, follow the Sanctum installation instructions for that version.</p>
+<h3>Step 2 — Create database</h3>
+<pre><code>CREATE DATABASE employee_management;</code></pre>
+<h3>Step 3 — Configure backend/.env</h3>
+<pre><code>APP_NAME="Employee Management"
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=employee_management
+DB_USERNAME=root
+DB_PASSWORD=</code></pre>
+<p>Set the database username and password to match your local MySQL installation.</p>
+<h3>Step 4 — Run existing migrations</h3>
+<pre><code>php artisan migrate</code></pre>
+</section>
+
+<section class="card" id="database">
+<h2>4. Create Employee database table and model</h2>
+<h3>Step 5 — Generate model and migration</h3>
+<pre><code>php artisan make:model Employee -m</code></pre>
+<p>Open <code>database/migrations/xxxx_xx_xx_create_employees_table.php</code> and define the table:</p>
+<pre><code>public function up(): void
+{
+    Schema::create('employees', function (Blueprint $table) {
+        $table->id();
+        $table->string('name');
+        $table->string('email')->unique();
+        $table->string('phone')->nullable();
+        $table->string('department');
+        $table->decimal('salary', 10, 2);
+        $table->date('joining_date');
+        $table->timestamps();
+    });
+}</code></pre>
+<p>Run the migration:</p><pre><code>php artisan migrate</code></pre>
+<h3>Step 6 — Configure Employee model</h3>
+<p>File: <code>app/Models/Employee.php</code></p>
+<pre><code>&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Employee extends Model
+{
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'department',
+        'salary',
+        'joining_date',
+    ];
+}</code></pre>
+<div class="callout"><b>Why $fillable?</b> It specifies which model attributes can be mass-assigned. Prefer <code>Employee::create($request-&gt;validated())</code> over passing all request data. Validation and fillable work together; fillable is not a replacement for validation.</div>
+</section>
+
+<section class="card" id="seeder">
+<h2>5. Add Super Admin role and seeder</h2>
+<h3>Step 7 — Add role column to users table</h3>
+<p>If the original users migration has not yet been run, you can add this column to it:</p>
+<pre><code>$table->string('role')->default('user');</code></pre>
+<div class="callout warning"><b>Important:</b> If you have already run the users migration, do not edit the old migration and expect it to run again. Create a new migration instead:</div>
+<pre><code>php artisan make:migration add_role_to_users_table --table=users</code></pre>
+<p>In the new migration:</p>
+<pre><code>public function up(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('role')->default('user');
+    });
+}
+
+public function down(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->dropColumn('role');
+    });
+}</code></pre>
+<p>Then run <code>php artisan migrate</code>.</p>
+<h3>Step 8 — Update User model</h3>
+<p>File: <code>app/Models/User.php</code>. Ensure the model has Sanctum's <code>HasApiTokens</code> trait and the role is fillable.</p>
+<pre><code>use Laravel\Sanctum\HasApiTokens;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role',
+    ];
+}</code></pre>
+<h3>Step 9 — Create SuperAdminSeeder</h3>
+<pre><code>php artisan make:seeder SuperAdminSeeder</code></pre>
+<p>File: <code>database/seeders/SuperAdminSeeder.php</code></p>
+<pre><code>&lt;?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class SuperAdminSeeder extends Seeder
+{
+    public function run(): void
+    {
+        User::updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Super Admin',
+                'password' => Hash::make('Admin@12345'),
+                'role' => 'super_admin',
+            ]
+        );
+    }
+}</code></pre>
+<h3>Step 10 — Register seeder</h3>
+<p>File: <code>database/seeders/DatabaseSeeder.php</code></p>
+<pre><code>&lt;?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->call([
+            SuperAdminSeeder::class,
+        ]);
+    }
+}</code></pre>
+<p>Run the seeder:</p><pre><code>php artisan db:seed</code></pre>
+<div class="callout warning"><b>Development credentials only:</b> Email <code>admin@example.com</code>; password <code>Admin@12345</code>. Do not publish or reuse these credentials in production. Use a strong secret configured securely for deployment.</div>
+</section>
+
+<section class="card" id="auth">
+<h2>6. Develop Laravel authentication APIs</h2>
+<h3>Step 11 — Create AuthController</h3>
+<pre><code>php artisan make:controller Api/AuthController</code></pre>
+<p>File: <code>app/Http/Controllers/Api/AuthController.php</code></p>
+<pre><code>&lt;?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+            return response()->json([
+                'message' => 'Invalid email or password',
+            ], 401);
+        }
+
+        if ($user->role !== 'super_admin') {
+            return response()->json([
+                'message' => 'Unauthorized access',
+            ], 403);
+        }
+
+        $token = $user->createToken('admin-token')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Login successful',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
+            'token' => $token,
+        ]);
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Logout successful',
+        ]);
+    }
+
+    public function me(Request $request)
+    {
+        return response()->json([
+            'user' => $request->user(),
+        ]);
+    }
+}</code></pre>
+<h3>Authentication explanation</h3>
+<ol><li>Validate the email and password.</li><li>Find the user by email.</li><li>Use <code>Hash::check()</code> to verify the submitted password against the stored hash.</li><li>Check that the user's role is <code>super_admin</code>.</li><li>Create a Sanctum token using <code>createToken()</code>.</li><li>Return the token and basic user details to React.</li></ol>
+<p>Sanctum stores a hash of the personal access token in <code>personal_access_tokens</code>. The plain-text token is returned when it is created.</p>
+</section>
+
+<section class="card" id="crud">
+<h2>7. Create EmployeeController with CRUD, search, filter and pagination</h2>
+<h3>Step 12 — Generate controller</h3>
+<pre><code>php artisan make:controller Api/EmployeeController</code></pre>
+<p>File: <code>app/Http/Controllers/Api/EmployeeController.php</code></p>
+<pre><code>&lt;?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class EmployeeController extends Controller
+{
+    // List, search, filter and paginate employees
+    public function index(Request $request)
+    {
+        $employees = Employee::query()
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%");
+                });
+            })
+            ->when($request->department, function ($query, $department) {
+                $query->where('department', $department);
+            })
+            ->latest()
+            ->paginate($request->integer('per_page', 10));
+
+        return response()->json($employees);
+    }
+
+    // Create employee
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:employees,email'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'department' => ['required', 'string', 'max:100'],
+            'salary' => ['required', 'numeric', 'min:0'],
+            'joining_date' => ['required', 'date'],
+        ]);
+
+        $employee = Employee::create($validated);
+
+        return response()->json([
+            'message' => 'Employee created successfully',
+            'employee' => $employee,
+        ], 201);
+    }
+
+    // Show one employee (route model binding)
+    public function show(Employee $employee)
+    {
+        return response()->json([
+            'employee' => $employee,
+        ]);
+    }
+
+    // Update employee
+    public function update(Request $request, Employee $employee)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('employees', 'email')->ignore($employee->id),
+            ],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'department' => ['required', 'string', 'max:100'],
+            'salary' => ['required', 'numeric', 'min:0'],
+            'joining_date' => ['required', 'date'],
+        ]);
+
+        $employee->update($validated);
+
+        return response()->json([
+            'message' => 'Employee updated successfully',
+            'employee' => $employee,
+        ]);
+    }
+
+    // Delete employee
+    public function destroy(Employee $employee)
+    {
+        $employee->delete();
+
+        return response()->json([
+            'message' => 'Employee deleted successfully',
+        ]);
+    }
+}</code></pre>
+<h3>Controller methods</h3>
+<table><tr><th>Method</th><th>Purpose</th></tr><tr><td><code>index()</code></td><td>List, search, department filter and pagination</td></tr><tr><td><code>store()</code></td><td>Validate and create an employee</td></tr><tr><td><code>show()</code></td><td>Return one employee</td></tr><tr><td><code>update()</code></td><td>Validate and update an employee</td></tr><tr><td><code>destroy()</code></td><td>Delete an employee</td></tr></table>
+<div class="callout"><b>Route Model Binding:</b> With a route such as <code>/employees/{employee}</code>, Laravel resolves the Employee model by its route key (normally the ID). If it cannot find the record, it returns a 404 response.</div>
+</section>
+
+<section class="card" id="routes">
+<h2>8. Configure API routes and Super Admin middleware</h2>
+<h3>Step 13 — Define API routes</h3>
+<p>File: <code>routes/api.php</code></p>
+<pre><code>&lt;?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EmployeeController;
+
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    Route::apiResource('employees', EmployeeController::class);
+});</code></pre>
+<h3>Step 14 — Create Super Admin middleware</h3>
+<pre><code>php artisan make:middleware EnsureSuperAdmin</code></pre>
+<p>File: <code>app/Http/Middleware/EnsureSuperAdmin.php</code></p>
+<pre><code>&lt;?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureSuperAdmin
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if ($request->user()?->role !== 'super_admin') {
+            return response()->json([
+                'message' => 'Access denied. Super Admin only.',
+            ], 403);
+        }
+
+        return $next($request);
+    }
+}</code></pre>
+<h3>Step 15 — Register middleware alias (Laravel 11/12)</h3>
+<p>File: <code>bootstrap/app.php</code>. Add the alias inside the existing <code>withMiddleware</code> configuration. Do not replace the rest of your existing bootstrap configuration.</p>
+<pre><code>use Illuminate\Foundation\Configuration\Middleware;
+
+// Inside the Application::configure(...) chain:
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
+        'superadmin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+    ]);
+})</code></pre>
+<h3>Step 16 — Protect employee routes with both middleware layers</h3>
+<p>Use this final route arrangement:</p>
+<pre><code>Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    Route::middleware('superadmin')->group(function () {
+        Route::apiResource('employees', EmployeeController::class);
+    });
+});</code></pre>
+<div class="callout success"><b>Security distinction:</b> <code>auth:sanctum</code> verifies that the request is authenticated. <code>superadmin</code> checks the user's role. Use both to protect administrative employee operations.</div>
+</section>
+
+<section class="card" id="postman">
+<h2>9. Test Laravel APIs using Postman</h2>
+<p>Start the backend:</p><pre><code>php artisan serve</code></pre>
+<p>Base URL: <code>http://127.0.0.1:8000/api</code></p>
+<h3>API endpoint list</h3>
+<table><tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Auth</th></tr>
+<tr><td>POST</td><td>/login</td><td>Login</td><td>No</td></tr><tr><td>GET</td><td>/me</td><td>Current user</td><td>Yes</td></tr><tr><td>POST</td><td>/logout</td><td>Logout</td><td>Yes</td></tr><tr><td>GET</td><td>/employees</td><td>List employees</td><td>Yes + Super Admin</td></tr><tr><td>POST</td><td>/employees</td><td>Create employee</td><td>Yes + Super Admin</td></tr><tr><td>GET</td><td>/employees/1</td><td>Show employee</td><td>Yes + Super Admin</td></tr><tr><td>PUT</td><td>/employees/1</td><td>Update employee</td><td>Yes + Super Admin</td></tr><tr><td>DELETE</td><td>/employees/1</td><td>Delete employee</td><td>Yes + Super Admin</td></tr></table>
+<h3>Login request</h3>
+<p>POST <code>/api/login</code></p>
+<pre><code>{
+    "email": "admin@example.com",
+    "password": "Admin@12345"
+}</code></pre>
+<h3>Create employee request</h3>
+<p>POST <code>/api/employees</code></p>
+<pre><code>{
+    "name": "Rahul Sharma",
+    "email": "rahul@example.com",
+    "phone": "9876543210",
+    "department": "Development",
+    "salary": 35000,
+    "joining_date": "2026-12-16"
+}</code></pre>
+<h3>Search, filter and pagination</h3>
+<pre><code>GET /api/employees?search=rahul
+GET /api/employees?department=Development
+GET /api/employees?page=2&amp;per_page=10</code></pre>
+<h3>Authorization header for protected requests</h3>
+<pre><code>Authorization: Bearer YOUR_SANCTUM_TOKEN
+Accept: application/json</code></pre>
+<p>Test the login first, copy the returned token, and use it for protected endpoints. Verify unauthenticated requests fail and invalid employee data returns validation errors.</p>
+</section>
+
+<section class="card" id="react-setup">
+<h2>10. Create React frontend</h2>
+<h3>Step 17 — Create Vite React application</h3>
+<pre><code>npm create vite@latest frontend -- --template react
+cd frontend
+npm install
+npm install axios react-router-dom</code></pre>
+<p>Start the frontend during development with <code>npm run dev</code>.</p>
+<h3>Step 18 — Suggested frontend folder structure</h3>
+<pre><code>frontend/
+└── src/
+    ├── components/
+    │   ├── Navbar.jsx
+    │   ├── Sidebar.jsx
+    │   └── ProtectedRoute.jsx
+    ├── pages/
+    │   ├── Login.jsx
+    │   ├── Dashboard.jsx
+    │   └── Employees.jsx
+    ├── services/
+    │   └── api.js
+    ├── context/
+    │   └── AuthContext.jsx
+    ├── App.jsx
+    └── main.jsx</code></pre>
+<p>The context folder is optional for the basic implementation. It can be used later to centralize authentication state.</p>
+</section>
+
+<section class="card" id="axios">
+<h2>11. Configure Axios</h2>
+<h3>Step 19 — Create API service</h3>
+<p>File: <code>src/services/api.js</code></p>
+<pre><code>import axios from "axios";
+
+const api = axios.create({
+    baseURL: "http://127.0.0.1:8000/api",
+    headers: {
+        Accept: "application/json",
+    },
+});
+
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+});
+
+export default api;</code></pre>
+<p>An Axios request interceptor attaches the token to protected requests centrally, so every component does not need to add the Authorization header manually.</p>
+<div class="callout warning"><b>Security note:</b> This localStorage bearer-token approach is a straightforward machine-test setup, but JavaScript can access localStorage. For a production first-party SPA, consider Sanctum's cookie-based SPA authentication with HttpOnly cookies, HTTPS, correct CORS/stateful-domain configuration and CSRF protection.</div>
+</section>
+
+<section class="card" id="login">
+<h2>12. Create React Login page</h2>
+<h3>Step 20 — Login.jsx</h3>
+<p>File: <code>src/pages/Login.jsx</code></p>
+<pre><code>import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../services/api";
+
+function Login() {
+    const navigate = useNavigate();
+
+    const [form, setForm] = useState({
+        email: "",
+        password: "",
+    });
+
+    const [error, setError] = useState("");
+
+    const handleChange = (e) => {
+        setForm({
+            ...form,
+            [e.target.name]: e.target.value,
+        });
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError("");
+
+        try {
+            const response = await api.post("/login", form);
+
+            localStorage.setItem("token", response.data.token);
+            localStorage.setItem("user", JSON.stringify(response.data.user));
+
+            navigate("/dashboard");
+        } catch (error) {
+            setError(
+                error.response?.data?.message || "Login failed"
+            );
+        }
+    };
+
+    return (
+        &lt;div className="login-container">
+            &lt;h2>Super Admin Login&lt;/h2>
+
+            {error && &lt;p>{error}&lt;/p>}
+
+            &lt;form onSubmit={handleSubmit}>
+                &lt;input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                />
+
+                &lt;input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                />
+
+                &lt;button type="submit">Login&lt;/button>
+            &lt;/form>
+        &lt;/div>
+    );
+}
+
+export default Login;</code></pre>
+</section>
+
+<section class="card" id="protected">
+<h2>13. Create protected frontend routes</h2>
+<h3>Step 21 — ProtectedRoute.jsx</h3>
+<p>File: <code>src/components/ProtectedRoute.jsx</code></p>
+<pre><code>import { Navigate, Outlet } from "react-router-dom";
+
+function ProtectedRoute() {
+    const token = localStorage.getItem("token");
+
+    return token
+        ? &lt;Outlet />
+        : &lt;Navigate to="/" replace />;
+}
+
+export default ProtectedRoute;</code></pre>
+<p>This is a frontend navigation guard only. Laravel middleware must still protect the backend APIs. For a more robust app, validate the token with the <code>/me</code> endpoint when the application starts and handle expired or revoked tokens.</p>
+<h3>Step 22 — Configure App.jsx routes</h3>
+<p>File: <code>src/App.jsx</code></p>
+<pre><code>import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import Employees from "./pages/Employees";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+function App() {
+    return (
+        &lt;BrowserRouter>
+            &lt;Routes>
+                &lt;Route path="/" element={&lt;Login />} />
+
+                &lt;Route element={&lt;ProtectedRoute />}>
+                    &lt;Route path="/dashboard" element={&lt;Dashboard />} />
+                    &lt;Route path="/employees" element={&lt;Employees />} />
+                &lt;/Route>
+            &lt;/Routes>
+        &lt;/BrowserRouter>
+    );
+}
+
+export default App;</code></pre>
+</section>
+
+<section class="card" id="dashboard">
+<h2>14. Create Dashboard and Logout</h2>
+<h3>Step 23 — Dashboard.jsx</h3>
+<p>File: <code>src/pages/Dashboard.jsx</code></p>
+<pre><code>import { useNavigate } from "react-router-dom";
+import api from "../services/api";
+
+function Dashboard() {
+    const navigate = useNavigate();
+
+    const user = JSON.parse(
+        localStorage.getItem("user") || "{}"
+    );
+
+    const handleLogout = async () => {
+        try {
+            await api.post("/logout");
+        } catch (error) {
+            console.error("Logout request failed", error);
+        } finally {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            navigate("/", { replace: true });
+        }
+    };
+
+    return (
+        &lt;div>
+            &lt;h1>Admin Dashboard&lt;/h1>
+            &lt;h3>Welcome, {user.name}&lt;/h3>
+
+            &lt;button onClick={() => navigate("/employees")}>
+                Manage Employees
+            &lt;/button>
+
+            &lt;button onClick={handleLogout}>
+                Logout
+            &lt;/button>
+        &lt;/div>
+    );
+}
+
+export default Dashboard;</code></pre>
+<p>In a production interface, display a clear message if logout fails. The example clears local client credentials even if the network request fails; the server token may remain valid until it is revoked or otherwise invalidated.</p>
+</section>
+
+<section class="card" id="employees">
+<h2>15. Build Employee CRUD page in React</h2>
+<p>This page includes employee listing, add/edit form, delete confirmation, search, department filtering and pagination. File: <code>src/pages/Employees.jsx</code>.</p>
+<pre><code>import { useEffect, useState } from "react";
+import api from "../services/api";
+
+const initialForm = {
+    name: "",
+    email: "",
+    phone: "",
+    department: "",
+    salary: "",
+    joining_date: "",
+};
+
+function Employees() {
+    const [employees, setEmployees] = useState([]);
+    const [form, setForm] = useState(initialForm);
+    const [editingId, setEditingId] = useState(null);
+    const [search, setSearch] = useState("");
+    const [department, setDepartment] = useState("");
+
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+    });
+
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+
+    // Fetch employees with search, filter and pagination
+    const fetchEmployees = async (page = 1) => {
+        setLoading(true);
+        setError("");
+
+        try {
+            const response = await api.get("/employees", {
+                params: {
+                    search,
+                    department,
+                    page,
+                    per_page: 10,
+                },
+            });
+
+            setEmployees(response.data.data);
+
+            setPagination({
+                current_page: response.data.current_page,
+                last_page: response.data.last_page,
+            });
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to fetch employees"
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchEmployees(1);
+    }, [search, department]);
+
+    // Handle form inputs
+    const handleChange = (e) => {
+        setForm({
+            ...form,
+            [e.target.name]: e.target.value,
+        });
+    };
+
+    // Create or update employee
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError("");
+        setMessage("");
+
+        try {
+            if (editingId) {
+                await api.put(`/employees/${editingId}`, form);
+                setMessage("Employee updated successfully");
+            } else {
+                await api.post("/employees", form);
+                setMessage("Employee created successfully");
+            }
+
+            setForm(initialForm);
+            setEditingId(null);
+            await fetchEmployees(1);
+        } catch (err) {
+            const errors = err.response?.data?.errors;
+
+            setError(
+                errors
+                    ? Object.values(errors).flat().join(", ")
+                    : err.response?.data?.message ||
+                      "Something went wrong"
+            );
+        }
+    };
+
+    // Load selected employee into form
+    const handleEdit = (employee) => {
+        setEditingId(employee.id);
+
+        setForm({
+            name: employee.name,
+            email: employee.email,
+            phone: employee.phone || "",
+            department: employee.department,
+            salary: employee.salary,
+            joining_date: employee.joining_date,
+        });
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    };
+
+    // Delete employee
+    const handleDelete = async (id) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this employee?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await api.delete(`/employees/${id}`);
+            setMessage("Employee deleted successfully");
+            await fetchEmployees(pagination.current_page);
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to delete employee"
+            );
+        }
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
+        setForm(initialForm);
+    };
+
+    return (
+        &lt;div className="employees-page">
+            &lt;h1>Employee Management&lt;/h1>
+
+            {message && &lt;p>{message}&lt;/p>}
+            {error && &lt;p style={{ color: "red" }}>{error}&lt;/p>}
+
+            &lt;h2>
+                {editingId ? "Edit Employee" : "Add Employee"}
+            &lt;/h2>
+
+            &lt;form onSubmit={handleSubmit}>
+                &lt;input
+                    name="name"
+                    placeholder="Employee Name"
+                    value={form.name}
+                    onChange={handleChange}
+                    required
+                />
+
+                &lt;input
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                />
+
+                &lt;input
+                    name="phone"
+                    placeholder="Phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                />
+
+                &lt;select
+                    name="department"
+                    value={form.department}
+                    onChange={handleChange}
+                    required
+                >
+                    &lt;option value="">Select Department&lt;/option>
+                    &lt;option value="Development">Development&lt;/option>
+                    &lt;option value="HR">HR&lt;/option>
+                    &lt;option value="Marketing">Marketing&lt;/option>
+                    &lt;option value="Finance">Finance&lt;/option>
+                &lt;/select>
+
+                &lt;input
+                    type="number"
+                    name="salary"
+                    placeholder="Salary"
+                    min="0"
+                    step="0.01"
+                    value={form.salary}
+                    onChange={handleChange}
+                    required
+                />
+
+                &lt;input
+                    type="date"
+                    name="joining_date"
+                    value={form.joining_date}
+                    onChange={handleChange}
+                    required
+                />
+
+                &lt;button type="submit">
+                    {editingId ? "Update Employee" : "Add Employee"}
+                &lt;/button>
+
+                {editingId && (
+                    &lt;button type="button" onClick={cancelEdit}>
+                        Cancel
+                    &lt;/button>
+                )}
+            &lt;/form>
+
+            &lt;hr />
+
+            &lt;h2>Employee List&lt;/h2>
+
+            &lt;input
+                type="text"
+                placeholder="Search name or email..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+
+            &lt;select
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+            >
+                &lt;option value="">All Departments&lt;/option>
+                &lt;option value="Development">Development&lt;/option>
+                &lt;option value="HR">HR&lt;/option>
+                &lt;option value="Marketing">Marketing&lt;/option>
+                &lt;option value="Finance">Finance&lt;/option>
+            &lt;/select>
+
+            {loading ? (
+                &lt;p>Loading employees...&lt;/p>
+            ) : (
+                &lt;table border="1" cellPadding="10">
+                    &lt;thead>
+                        &lt;tr>
+                            &lt;th>ID&lt;/th>
+                            &lt;th>Name&lt;/th>
+                            &lt;th>Email&lt;/th>
+                            &lt;th>Phone&lt;/th>
+                            &lt;th>Department&lt;/th>
+                            &lt;th>Salary&lt;/th>
+                            &lt;th>Joining Date&lt;/th>
+                            &lt;th>Actions&lt;/th>
+                        &lt;/tr>
+                    &lt;/thead>
+
+                    &lt;tbody>
+                        {employees.length > 0 ? (
+                            employees.map((employee) => (
+                                &lt;tr key={employee.id}>
+                                    &lt;td>{employee.id}&lt;/td>
+                                    &lt;td>{employee.name}&lt;/td>
+                                    &lt;td>{employee.email}&lt;/td>
+                                    &lt;td>{employee.phone}&lt;/td>
+                                    &lt;td>{employee.department}&lt;/td>
+                                    &lt;td>{employee.salary}&lt;/td>
+                                    &lt;td>{employee.joining_date}&lt;/td>
+                                    &lt;td>
+                                        &lt;button
+                                            onClick={() => handleEdit(employee)}
+                                        >
+                                            Edit
+                                        &lt;/button>
+
+                                        &lt;button
+                                            onClick={() => handleDelete(employee.id)}
+                                        >
+                                            Delete
+                                        &lt;/button>
+                                    &lt;/td>
+                                &lt;/tr>
+                            ))
+                        ) : (
+                            &lt;tr>
+                                &lt;td colSpan="8">No employees found&lt;/td>
+                            &lt;/tr>
+                        )}
+                    &lt;/tbody>
+                &lt;/table>
+            )}
+
+            &lt;div style={{ marginTop: "20px" }}>
+                &lt;button
+                    disabled={pagination.current_page &lt;= 1 || loading}
+                    onClick={() =>
+                        fetchEmployees(pagination.current_page - 1)
+                    }
+                >
+                    Previous
+                &lt;/button>
+
+                &lt;span style={{ margin: "0 15px" }}>
+                    Page {pagination.current_page} of {pagination.last_page}
+                &lt;/span>
+
+                &lt;button
+                    disabled={
+                        pagination.current_page >= pagination.last_page ||
+                        loading
+                    }
+                    onClick={() =>
+                        fetchEmployees(pagination.current_page + 1)
+                    }
+                >
+                    Next
+                &lt;/button>
+            &lt;/div>
+        &lt;/div>
+    );
+}
+
+export default Employees;</code></pre>
+<div class="callout warning"><b>Implementation improvements before submission:</b> Debounce search so it does not call the API on every keystroke; clear stale messages when a new operation begins; prevent duplicate form submissions; handle an expired 401 token centrally; and if a deletion empties the current page, move back to the previous valid page. The code above is a functional starting point, not a fully polished production UI.</div>
+</section>
+
+<section class="card" id="run">
+<h2>16. Run the complete application</h2>
+<p>Use two separate terminals.</p>
+<h3>Terminal 1 — Laravel backend</h3>
+<pre><code>cd backend
+php artisan serve</code></pre>
+<p>Backend: <code>http://127.0.0.1:8000</code></p>
+<h3>Terminal 2 — React frontend</h3>
+<pre><code>cd frontend
+npm run dev</code></pre>
+<p>Frontend: Vite will show the local URL, commonly <code>http://localhost:5173</code>.</p>
+<h3>Expected workflow</h3>
+<ol><li>Open the React application.</li><li>Log in with the seeded Super Admin account.</li><li>React stores the returned token for this development implementation.</li><li>Navigate to the dashboard.</li><li>Open Employee Management.</li><li>Create, list, edit and delete employee records.</li><li>Search by name/email, filter by department and paginate.</li><li>Log out; Laravel revokes the current token.</li></ol>
+<div class="callout warning"><b>CORS:</b> If the browser blocks frontend requests because the frontend and backend use different origins/ports, configure Laravel CORS for the exact frontend development origin. Do not solve CORS by allowing every origin in production.</div>
+</section>
+
+<section class="card" id="security">
+<h2>17. Security and implementation notes</h2>
+<ul>
+<li>Authentication and authorization are different: authentication identifies the user; authorization checks what that user may do.</li>
+<li>Protect API routes with <code>auth:sanctum</code> and a Super Admin role middleware or a Policy/Gate.</li>
+<li>Never trust frontend route guards as the only security layer.</li>
+<li>Validate all incoming data on the backend.</li>
+<li>Use <code>Hash::make()</code> for passwords and <code>Hash::check()</code> to verify them.</li>
+<li>Do not expose default development credentials in production.</li>
+<li>Use HTTPS in production and configure CORS narrowly.</li>
+<li>Do not store sensitive secrets in frontend source code.</li>
+<li>For production SPA authentication, consider Sanctum's cookie-based approach and HttpOnly cookies.</li>
+<li>Consider Form Request classes, API Resources, Policies, tests and rate limiting as the project grows.</li>
+</ul>
+<h3>Useful HTTP status codes</h3>
+<table><tr><th>Status</th><th>Meaning</th></tr><tr><td>200</td><td>Request successful</td></tr><tr><td>201</td><td>Resource created</td></tr><tr><td>401</td><td>Unauthenticated / invalid credentials</td></tr><tr><td>403</td><td>Authenticated but forbidden</td></tr><tr><td>404</td><td>Resource not found</td></tr><tr><td>422</td><td>Validation error</td></tr><tr><td>500</td><td>Server error</td></tr></table>
+</section>
+
+<section class="card" id="checklist">
+<h2>18. Final machine-test verification checklist</h2>
+<p class="muted">Tick each item as you verify it in your own running application.</p>
+<div class="checklist" id="checks">
+<label><input type="checkbox"> Super Admin seeder creates the admin account.</label>
+<label><input type="checkbox"> Super Admin can log in.</label>
+<label><input type="checkbox"> Invalid credentials return an error.</label>
+<label><input type="checkbox"> Non-admin users cannot access employee APIs.</label>
+<label><input type="checkbox"> Unauthenticated users cannot access employee APIs.</label>
+<label><input type="checkbox"> Employee can be created.</label>
+<label><input type="checkbox"> Employee list displays correctly.</label>
+<label><input type="checkbox"> Employee can be updated.</label>
+<label><input type="checkbox"> Employee can be deleted.</label>
+<label><input type="checkbox"> Duplicate email validation works.</label>
+<label><input type="checkbox"> Search works by name.</label>
+<label><input type="checkbox"> Search works by email.</label>
+<label><input type="checkbox"> Department filtering works.</label>
+<label><input type="checkbox"> Pagination works.</label>
+<label><input type="checkbox"> Logout revokes the current token.</label>
+<label><input type="checkbox"> React redirects unauthenticated users to login.</label>
+</div>
+<p id="progress" class="muted">0 of 16 checks completed.</p>
+</section>
+
+<section class="card" id="interview">
+<h2>19. Interview questions related to this project</h2>
+<table><tr><th>Question</th><th>Key point to explain</th></tr>
+<tr><td>Why did you use Sanctum?</td><td>Token-based API authentication for this separate frontend/backend setup.</td></tr>
+<tr><td>What is $fillable?</td><td>Controls attributes allowed for mass assignment.</td></tr>
+<tr><td>Why use middleware?</td><td>Centralized request checks such as authentication and role authorization.</td></tr>
+<tr><td>What is Route Model Binding?</td><td>Laravel resolves a model from a route parameter.</td></tr>
+<tr><td>Why use Axios interceptors?</td><td>Centralized request configuration such as attaching an auth token.</td></tr>
+<tr><td>What is pagination?</td><td>Retrieving records in manageable pages instead of loading all records.</td></tr>
+<tr><td>Why use Eloquent?</td><td>Laravel ORM for expressive model/database operations.</td></tr>
+<tr><td>What is validation?</td><td>Ensuring incoming data meets defined rules before processing.</td></tr>
+<tr><td>What is HTTP 401?</td><td>The request is unauthenticated.</td></tr>
+<tr><td>What is HTTP 403?</td><td>The request is forbidden for the authenticated user.</td></tr>
+<tr><td>What is HTTP 422?</td><td>The submitted data failed validation.</td></tr></table>
+<h3>Explain the complete create-employee flow</h3>
+<div class="flow">
+<div><b>1. React</b><br>Admin fills the form and submits it.</div><span class="arrow">↓</span>
+<div><b>2. Axios</b><br>Sends POST request with form data and authorization token.</div><span class="arrow">↓</span>
+<div><b>3. Laravel middleware</b><br>Checks authentication and Super Admin authorization.</div><span class="arrow">↓</span>
+<div><b>4. EmployeeController</b><br>Validates incoming data.</div><span class="arrow">↓</span>
+<div><b>5. Eloquent</b><br><code>Employee::create($validated)</code></div><span class="arrow">↓</span>
+<div><b>6. MySQL</b><br>Inserts the employee record.</div><span class="arrow">↓</span>
+<div><b>7. JSON response</b><br>Laravel returns HTTP 201 and employee information.</div><span class="arrow">↓</span>
+<div><b>8. React UI</b><br>Refreshes the list and shows a success message.</div>
+</div>
+</section>
+
+<section class="card" id="machine-test">
+<h2>20. Machine-test strategy and practice task</h2>
+<h3>Suggested 150-minute time allocation</h3>
+<table><tr><th>Work</th><th>Time</th></tr><tr><td>Database + Laravel APIs</td><td>45 minutes</td></tr><tr><td>React frontend</td><td>60 minutes</td></tr><tr><td>API integration + testing</td><td>30 minutes</td></tr><tr><td>Bug fixing + UI improvement</td><td>15 minutes</td></tr></table>
+<h3>What interviewers evaluate</h3>
+<table><tr><th>Area</th><th>What they check</th></tr><tr><td>Functionality</td><td>Does the application work?</td></tr><tr><td>Code quality</td><td>Is code clean and structured?</td></tr><tr><td>Database</td><td>Are fields and constraints designed properly?</td></tr><tr><td>Validation</td><td>Are invalid inputs handled?</td></tr><tr><td>API</td><td>Are HTTP methods and status codes used correctly?</td></tr><tr><td>React</td><td>Are components and state handled sensibly?</td></tr><tr><td>Security</td><td>Are authentication and authorization enforced?</td></tr><tr><td>Problem solving</td><td>Can you debug independently?</td></tr><tr><td>UI/UX</td><td>Is the application usable and clear?</td></tr></table>
+<h3>Practice challenge</h3>
+<p>Build this Employee Management System independently without copying a tutorial. Start with the database and Super Admin seeder, then authentication, middleware, CRUD APIs, Postman testing and finally the React interface.</p>
+<div class="callout success"><b>Machine-test advice:</b> Read the requirements carefully, build the database first, complete and test backend APIs, then integrate React. Prioritize working core functionality, validation, authorization and error handling over animations or unnecessary styling. If time is limited, deliver a stable core application rather than many unfinished features.</div>
+</section>
+
+<footer>Employee Management System · Laravel + React + MySQL · Study and machine-test reference</footer>
+</article></div></main>
+<script>
+document.querySelectorAll("pre").forEach(block=>{
+  const button=document.createElement("button");
+  button.className="copy";button.type="button";button.textContent="Copy";
+  button.addEventListener("click",async()=>{
+    const text=block.querySelector("code")?.innerText || block.innerText;
+    try{await navigator.clipboard.writeText(text);button.textContent="Copied!";setTimeout(()=>button.textContent="Copy",1200)}
+    catch(e){button.textContent="Select code"}
+  });
+  block.appendChild(button);
+});
+const boxes=[...document.querySelectorAll('#checks input')];
+function updateProgress(){
+ const n=boxes.filter(x=>x.checked).length;
+ document.getElementById('progress').textContent=`${n} of ${boxes.length} checks completed.`;
+}
+boxes.forEach(x=>x.addEventListener('change',updateProgress));
+</script>
+</body>
+</html>

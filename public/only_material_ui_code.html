@@ -1,0 +1,617 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Employee Management System — React Material UI Full Code</title><style>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,Arial,sans-serif}
+header{background:#111827;color:#fff;padding:34px max(24px,calc((100% - 1120px)/2))}
+header h1{font-size:30px;line-height:1.2;margin:0 0 8px}header p{color:#cbd5e1;margin:0}
+main{max-width:1120px;margin:28px auto;padding:0 20px 60px}h2{font-size:22px;margin:34px 0 12px}
+p{color:#475569}li{margin:5px 0}.callout{background:#eff6ff;border-left:4px solid var(--blue);padding:14px 17px;border-radius:8px;margin:18px 0}
+.callout.warning{background:#fff7ed;border-color:#f59e0b}
+.tree,pre{white-space:pre;overflow:auto;background:#0b1220;color:#e5e7eb;border-radius:10px;padding:18px;font:13px/1.6 Consolas,Monaco,monospace}
+.file{background:white;border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden;box-shadow:0 2px 8px #0f172a08}
+.file-head{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8fafc;border-bottom:1px solid var(--line);padding:12px 16px}
+.file-head code{font-weight:700;color:#1e40af;overflow-wrap:anywhere}
+button.copy{border:1px solid #cbd5e1;background:white;border-radius:7px;padding:7px 12px;cursor:pointer;font-weight:600;color:#334155}
+button.copy:hover{background:#eff6ff;border-color:#93c5fd}.file pre{margin:0;border-radius:0;padding:18px}
+code{font-family:Consolas,Monaco,monospace}footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+@media(max-width:640px){header h1{font-size:24px}.file-head{align-items:flex-start;flex-direction:column}main{padding:0 12px 40px}}
+</style></head><body><header><h1>Employee Management System</h1><p>Complete React + Material UI frontend source code with Laravel REST API integration</p></header><main>
+<h2>1. Features included</h2>
+<ul>
+<li>Super Admin login with Laravel Sanctum token authentication.</li>
+<li>Protected dashboard and employee routes.</li>
+<li>Employee CRUD: create, list, edit and delete.</li>
+<li>Search by name/email, department filter and server-side pagination.</li>
+<li>Responsive Material UI layout, sidebar, header, dialogs and notifications.</li>
+</ul>
+<div class="callout"><strong>Backend contract:</strong> The React app expects <code>POST /api/login</code>, <code>POST /api/logout</code>, <code>GET /api/employees</code>, <code>POST /api/employees</code>, <code>PUT /api/employees/{id}</code>, and <code>DELETE /api/employees/{id}</code>. Login should return <code>{ token, user }</code>. Employee listing should return Laravel paginator fields such as <code>data</code> and <code>total</code>.</div>
+<h2>2. Folder structure</h2>
+<pre class="tree">employee-management-frontend/
+├── index.html
+├── .env
+├── package.json
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    ├── services/api.js
+    ├── theme/theme.js
+    ├── components/
+    │   ├── ProtectedRoute.jsx
+    │   ├── common/Loader.jsx
+    │   ├── common/ConfirmDialog.jsx
+    │   └── Layout/
+    │       ├── Header.jsx
+    │       ├── Sidebar.jsx
+    │       └── AdminLayout.jsx
+    └── pages/
+        ├── Login.jsx
+        ├── Dashboard.jsx
+        └── Employees.jsx
+</pre>
+<h2>3. Installation</h2>
+<pre><code>npm create vite@latest employee-management-frontend -- --template react
+cd employee-management-frontend
+npm install
+npm install @mui/material @emotion/react @emotion/styled
+npm install @mui/icons-material @mui/x-data-grid axios react-router-dom
+npm run dev</code></pre>
+<p>Create or replace the files below. Put <code>.env</code> in the project root and restart Vite after changing it.</p>
+<h2>4. Backend requirements</h2>
+<ul>
+<li>Install/configure Sanctum. Login must validate credentials, verify the <code>super_admin</code> role and return a token with user details.</li>
+<li>Protect API routes with <code>auth:sanctum</code> and Super Admin middleware.</li>
+<li>Employee API validation should accept <code>name</code>, <code>email</code>, <code>phone</code>, <code>department</code>, <code>salary</code> and <code>joining_date</code>.</li>
+<li>Configure Laravel CORS to allow your Vite development origin, normally <code>http://localhost:5173</code>.</li>
+</ul>
+<div class="callout warning"><strong>Security:</strong> This machine-test example stores a bearer token in localStorage. For a production first-party SPA, prefer Sanctum cookie-based session authentication with CSRF protection, HTTPS and secure cookie settings.</div>
+<h2>5. Complete source code</h2>
+<section class="file"><div class="file-head"><code>src/services/api.js</code><button class="copy" type="button">Copy code</button></div><pre><code>import axios from &quot;axios&quot;;
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || &quot;http://127.0.0.1:8000/api&quot;,
+  headers: { Accept: &quot;application/json&quot;, &quot;Content-Type&quot;: &quot;application/json&quot; },
+});
+api.interceptors.request.use((config) =&gt; {
+  const token = localStorage.getItem(&quot;admin_token&quot;);
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+api.interceptors.response.use((response) =&gt; response, (error) =&gt; {
+  if (error.response?.status === 401) {
+    localStorage.removeItem(&quot;admin_token&quot;);
+    localStorage.removeItem(&quot;admin_user&quot;);
+    if (window.location.pathname !== &quot;/login&quot;) window.location.assign(&quot;/login&quot;);
+  }
+  return Promise.reject(error);
+});
+export default api;</code></pre></section><section class="file"><div class="file-head"><code>src/theme/theme.js</code><button class="copy" type="button">Copy code</button></div><pre><code>import { createTheme } from &quot;@mui/material/styles&quot;;
+const theme = createTheme({
+  palette: {
+    mode: &quot;light&quot;,
+    primary: { main: &quot;#2563eb&quot; },
+    secondary: { main: &quot;#64748b&quot; },
+    background: { default: &quot;#f5f7fb&quot;, paper: &quot;#ffffff&quot; },
+    text: { primary: &quot;#172033&quot;, secondary: &quot;#64748b&quot; },
+  },
+  shape: { borderRadius: 12 },
+  typography: { fontFamily: &#x27;&quot;Inter&quot;, &quot;Roboto&quot;, &quot;Arial&quot;, sans-serif&#x27;,
+    h4: { fontWeight: 700 }, h5: { fontWeight: 700 },
+    button: { textTransform: &quot;none&quot;, fontWeight: 600 } },
+  components: { MuiButton: { defaultProps: { disableElevation: true } } },
+});
+export default theme;</code></pre></section><section class="file"><div class="file-head"><code>src/components/ProtectedRoute.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { Navigate, Outlet } from &quot;react-router-dom&quot;;
+export default function ProtectedRoute() {
+  return localStorage.getItem(&quot;admin_token&quot;)
+    ? &lt;Outlet /&gt; : &lt;Navigate to=&quot;/login&quot; replace /&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/components/common/Loader.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { Box, CircularProgress } from &quot;@mui/material&quot;;
+export default function Loader({ minHeight = 220 }) {
+  return &lt;Box sx={{ minHeight, display: &quot;grid&quot;, placeItems: &quot;center&quot; }}&gt;
+    &lt;CircularProgress /&gt;
+  &lt;/Box&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/components/common/ConfirmDialog.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { Button, Dialog, DialogActions, DialogContent,
+  DialogContentText, DialogTitle, CircularProgress } from &quot;@mui/material&quot;;
+export default function ConfirmDialog({ open, title = &quot;Confirm action&quot;, message,
+  onClose, onConfirm, loading = false }) {
+  return &lt;Dialog open={open} onClose={loading ? undefined : onClose}
+    maxWidth=&quot;xs&quot; fullWidth&gt;
+    &lt;DialogTitle&gt;{title}&lt;/DialogTitle&gt;
+    &lt;DialogContent&gt;&lt;DialogContentText&gt;{message}&lt;/DialogContentText&gt;&lt;/DialogContent&gt;
+    &lt;DialogActions sx={{ p: 2 }}&gt;
+      &lt;Button onClick={onClose} disabled={loading}&gt;Cancel&lt;/Button&gt;
+      &lt;Button color=&quot;error&quot; variant=&quot;contained&quot; onClick={onConfirm} disabled={loading}&gt;
+        {loading ? &lt;CircularProgress size={20} color=&quot;inherit&quot; /&gt; : &quot;Delete&quot;}
+      &lt;/Button&gt;
+    &lt;/DialogActions&gt;
+  &lt;/Dialog&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/components/Layout/Sidebar.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { Box, Drawer, List, ListItemButton, ListItemIcon,
+  ListItemText, Toolbar, Typography, useMediaQuery } from &quot;@mui/material&quot;;
+import DashboardRoundedIcon from &quot;@mui/icons-material/DashboardRounded&quot;;
+import GroupsRoundedIcon from &quot;@mui/icons-material/GroupsRounded&quot;;
+import { NavLink } from &quot;react-router-dom&quot;;
+import { useTheme } from &quot;@mui/material/styles&quot;;
+const drawerWidth = 250;
+const menuItems = [
+  { label: &quot;Dashboard&quot;, path: &quot;/dashboard&quot;, icon: &lt;DashboardRoundedIcon /&gt; },
+  { label: &quot;Employees&quot;, path: &quot;/employees&quot;, icon: &lt;GroupsRoundedIcon /&gt; },
+];
+export default function Sidebar({ mobileOpen, onClose }) {
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up(&quot;md&quot;));
+  const content = &lt;Box sx={{ height: &quot;100%&quot;, bgcolor: &quot;#111827&quot;, color: &quot;white&quot; }}&gt;
+    &lt;Toolbar sx={{ px: 3 }}&gt;&lt;Typography variant=&quot;h6&quot; fontWeight={800}&gt;EMS Admin&lt;/Typography&gt;&lt;/Toolbar&gt;
+    &lt;List sx={{ px: 1.5, pt: 2 }}&gt;
+      {menuItems.map((item) =&gt; &lt;ListItemButton key={item.path}
+        component={NavLink} to={item.path} onClick={onClose}
+        sx={{ color: &quot;#cbd5e1&quot;, borderRadius: 2, mb: 0.5,
+          &quot;&amp;.active&quot;: { bgcolor: &quot;#2563eb&quot;, color: &quot;#fff&quot; },
+          &quot;&amp;:hover&quot;: { bgcolor: &quot;rgba(255,255,255,.09)&quot; } }}&gt;
+        &lt;ListItemIcon sx={{ color: &quot;inherit&quot;, minWidth: 40 }}&gt;{item.icon}&lt;/ListItemIcon&gt;
+        &lt;ListItemText primary={item.label} /&gt;
+      &lt;/ListItemButton&gt;)}
+    &lt;/List&gt;
+  &lt;/Box&gt;;
+  return isDesktop
+    ? &lt;Drawer variant=&quot;permanent&quot; sx={{ width: drawerWidth, flexShrink: 0,
+        &quot;&amp; .MuiDrawer-paper&quot;: { width: drawerWidth, boxSizing: &quot;border-box&quot;, border: 0 } }}&gt;
+        {content}
+      &lt;/Drawer&gt;
+    : &lt;Drawer variant=&quot;temporary&quot; open={mobileOpen} onClose={onClose}
+        ModalProps={{ keepMounted: true }}
+        sx={{ &quot;&amp; .MuiDrawer-paper&quot;: { width: drawerWidth, border: 0 } }}&gt;{content}&lt;/Drawer&gt;;
+}
+export { drawerWidth };</code></pre></section><section class="file"><div class="file-head"><code>src/components/Layout/Header.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { AppBar, Avatar, Box, IconButton, Toolbar, Typography, Button } from &quot;@mui/material&quot;;
+import MenuIcon from &quot;@mui/icons-material/Menu&quot;;
+import LogoutRoundedIcon from &quot;@mui/icons-material/LogoutRounded&quot;;
+export default function Header({ onMenuClick, onLogout, user }) {
+  const displayName = user?.name || &quot;Administrator&quot;;
+  return &lt;AppBar position=&quot;fixed&quot; color=&quot;inherit&quot; elevation={0}
+    sx={{ borderBottom: &quot;1px solid #e5e7eb&quot;, zIndex: (t) =&gt; t.zIndex.drawer - 1 }}&gt;
+    &lt;Toolbar sx={{ gap: 2 }}&gt;
+      &lt;IconButton onClick={onMenuClick} sx={{ display: { md: &quot;none&quot; } }}&gt;&lt;MenuIcon /&gt;&lt;/IconButton&gt;
+      &lt;Typography variant=&quot;h6&quot; fontWeight={700} sx={{ flexGrow: 1 }}&gt;Employee Management&lt;/Typography&gt;
+      &lt;Avatar sx={{ width: 34, height: 34, bgcolor: &quot;primary.main&quot; }}&gt;{displayName.charAt(0).toUpperCase()}&lt;/Avatar&gt;
+      &lt;Box sx={{ display: { xs: &quot;none&quot;, sm: &quot;block&quot; } }}&gt;
+        &lt;Typography variant=&quot;body2&quot; fontWeight={700}&gt;{displayName}&lt;/Typography&gt;
+        &lt;Typography variant=&quot;caption&quot; color=&quot;text.secondary&quot;&gt;{user?.role || &quot;Super Admin&quot;}&lt;/Typography&gt;
+      &lt;/Box&gt;
+      &lt;Button color=&quot;inherit&quot; startIcon={&lt;LogoutRoundedIcon /&gt;} onClick={onLogout}&gt;Logout&lt;/Button&gt;
+    &lt;/Toolbar&gt;
+  &lt;/AppBar&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/components/Layout/AdminLayout.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { useState } from &quot;react&quot;;
+import { Box, Toolbar } from &quot;@mui/material&quot;;
+import { Outlet, useNavigate } from &quot;react-router-dom&quot;;
+import api from &quot;../../services/api&quot;;
+import Header from &quot;./Header&quot;;
+import Sidebar, { drawerWidth } from &quot;./Sidebar&quot;;
+export default function AdminLayout() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem(&quot;admin_user&quot;) || &quot;null&quot;); } catch { user = null; }
+  const handleLogout = async () =&gt; {
+    try { await api.post(&quot;/logout&quot;); } catch { /* clear local session regardless */ }
+    localStorage.removeItem(&quot;admin_token&quot;);
+    localStorage.removeItem(&quot;admin_user&quot;);
+    navigate(&quot;/login&quot;, { replace: true });
+  };
+  return &lt;Box sx={{ display: &quot;flex&quot;, minHeight: &quot;100vh&quot; }}&gt;
+    &lt;Header user={user} onMenuClick={() =&gt; setMobileOpen(true)} onLogout={handleLogout} /&gt;
+    &lt;Sidebar mobileOpen={mobileOpen} onClose={() =&gt; setMobileOpen(false)} /&gt;
+    &lt;Box component=&quot;main&quot; sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 },
+      width: { md: `calc(100% - ${drawerWidth}px)` } }}&gt;
+      &lt;Toolbar /&gt;&lt;Outlet /&gt;
+    &lt;/Box&gt;
+  &lt;/Box&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/pages/Login.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { useState } from &quot;react&quot;;
+import { Alert, Box, Button, Paper, Stack, TextField, Typography,
+  InputAdornment, IconButton } from &quot;@mui/material&quot;;
+import Visibility from &quot;@mui/icons-material/Visibility&quot;;
+import VisibilityOff from &quot;@mui/icons-material/VisibilityOff&quot;;
+import LockOutlined from &quot;@mui/icons-material/LockOutlined&quot;;
+import { useNavigate } from &quot;react-router-dom&quot;;
+import api from &quot;../services/api&quot;;
+export default function Login() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: &quot;&quot;, password: &quot;&quot; });
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(&quot;&quot;);
+  const handleChange = (event) =&gt; setForm((current) =&gt;
+    ({ ...current, [event.target.name]: event.target.value }));
+  const handleSubmit = async (event) =&gt; {
+    event.preventDefault(); setError(&quot;&quot;); setLoading(true);
+    try {
+      const { data } = await api.post(&quot;/login&quot;, form);
+      // Laravel should return: { token: &quot;...&quot;, user: { id, name, email, role } }
+      localStorage.setItem(&quot;admin_token&quot;, data.token);
+      localStorage.setItem(&quot;admin_user&quot;, JSON.stringify(data.user));
+      navigate(&quot;/dashboard&quot;, { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || &quot;Login failed. Check your credentials.&quot;);
+    } finally { setLoading(false); }
+  };
+  return &lt;Box sx={{ minHeight: &quot;100vh&quot;, display: &quot;grid&quot;, placeItems: &quot;center&quot;, p: 2,
+    background: &quot;linear-gradient(135deg, #eff6ff 0%, #f8fafc 55%, #e0e7ff 100%)&quot; }}&gt;
+    &lt;Paper elevation={0} sx={{ width: &quot;100%&quot;, maxWidth: 430, p: { xs: 3, sm: 4 }, border: &quot;1px solid #e5e7eb&quot; }}&gt;
+      &lt;Stack spacing={2.5}&gt;
+        &lt;Box sx={{ width: 52, height: 52, display: &quot;grid&quot;, placeItems: &quot;center&quot;,
+          borderRadius: 3, bgcolor: &quot;primary.main&quot;, color: &quot;white&quot; }}&gt;&lt;LockOutlined /&gt;&lt;/Box&gt;
+        &lt;Box&gt;&lt;Typography variant=&quot;h4&quot;&gt;Welcome back&lt;/Typography&gt;
+          &lt;Typography color=&quot;text.secondary&quot;&gt;Sign in to the admin dashboard.&lt;/Typography&gt;&lt;/Box&gt;
+        {error &amp;&amp; &lt;Alert severity=&quot;error&quot;&gt;{error}&lt;/Alert&gt;}
+        &lt;Box component=&quot;form&quot; onSubmit={handleSubmit}&gt;
+          &lt;Stack spacing={2}&gt;
+            &lt;TextField label=&quot;Email address&quot; name=&quot;email&quot; type=&quot;email&quot; fullWidth
+              value={form.email} onChange={handleChange} required autoComplete=&quot;username&quot; /&gt;
+            &lt;TextField label=&quot;Password&quot; name=&quot;password&quot; fullWidth required
+              type={showPassword ? &quot;text&quot; : &quot;password&quot;} value={form.password}
+              onChange={handleChange} autoComplete=&quot;current-password&quot;
+              slotProps={{ input: { endAdornment: &lt;InputAdornment position=&quot;end&quot;&gt;
+                &lt;IconButton onClick={() =&gt; setShowPassword((v) =&gt; !v)} edge=&quot;end&quot;&gt;
+                  {showPassword ? &lt;VisibilityOff /&gt; : &lt;Visibility /&gt;}
+                &lt;/IconButton&gt;&lt;/InputAdornment&gt; } }} /&gt;
+            &lt;Button type=&quot;submit&quot; variant=&quot;contained&quot; size=&quot;large&quot; disabled={loading}&gt;
+              {loading ? &quot;Signing in...&quot; : &quot;Sign in&quot;}
+            &lt;/Button&gt;
+          &lt;/Stack&gt;
+        &lt;/Box&gt;
+      &lt;/Stack&gt;
+    &lt;/Paper&gt;
+  &lt;/Box&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/pages/Dashboard.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { useEffect, useState } from &quot;react&quot;;
+import { Alert, Box, Card, CardContent, Grid, Typography } from &quot;@mui/material&quot;;
+import GroupsRoundedIcon from &quot;@mui/icons-material/GroupsRounded&quot;;
+import api from &quot;../services/api&quot;;
+import Loader from &quot;../components/common/Loader&quot;;
+export default function Dashboard() {
+  const [totalEmployees, setTotalEmployees] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(&quot;&quot;);
+  useEffect(() =&gt; {
+    let active = true;
+    api.get(&quot;/employees&quot;, { params: { per_page: 1 } })
+      .then(({ data }) =&gt; { if (active) setTotalEmployees(data.total ?? data.meta?.total ?? 0); })
+      .catch((err) =&gt; { if (active) setError(err.response?.data?.message || &quot;Could not load dashboard data.&quot;); })
+      .finally(() =&gt; { if (active) setLoading(false); });
+    return () =&gt; { active = false; };
+  }, []);
+  if (loading) return &lt;Loader /&gt;;
+  return &lt;Box&gt;
+    &lt;Typography variant=&quot;h4&quot; gutterBottom&gt;Dashboard&lt;/Typography&gt;
+    &lt;Typography color=&quot;text.secondary&quot; sx={{ mb: 3 }}&gt;Overview of your employee management system.&lt;/Typography&gt;
+    {error &amp;&amp; &lt;Alert severity=&quot;error&quot; sx={{ mb: 2 }}&gt;{error}&lt;/Alert&gt;}
+    &lt;Grid container spacing={2}&gt;
+      &lt;Grid size={{ xs: 12, sm: 6, lg: 4 }}&gt;
+        &lt;Card&gt;&lt;CardContent sx={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 2, p: 3 }}&gt;
+          &lt;Box sx={{ p: 1.5, borderRadius: 3, bgcolor: &quot;#dbeafe&quot;, color: &quot;#1d4ed8&quot; }}&gt;&lt;GroupsRoundedIcon fontSize=&quot;large&quot; /&gt;&lt;/Box&gt;
+          &lt;Box&gt;&lt;Typography color=&quot;text.secondary&quot; variant=&quot;body2&quot;&gt;Total Employees&lt;/Typography&gt;
+            &lt;Typography variant=&quot;h4&quot;&gt;{totalEmployees}&lt;/Typography&gt;&lt;/Box&gt;
+        &lt;/CardContent&gt;&lt;/Card&gt;
+      &lt;/Grid&gt;
+    &lt;/Grid&gt;
+  &lt;/Box&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/pages/Employees.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { useCallback, useEffect, useMemo, useState } from &quot;react&quot;;
+import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent,
+  DialogTitle, Grid, MenuItem, Paper, Snackbar, Stack, TextField, Typography } from &quot;@mui/material&quot;;
+import AddRoundedIcon from &quot;@mui/icons-material/AddRounded&quot;;
+import EditRoundedIcon from &quot;@mui/icons-material/EditRounded&quot;;
+import DeleteRoundedIcon from &quot;@mui/icons-material/DeleteRounded&quot;;
+import { DataGrid, GridActionsCellItem } from &quot;@mui/x-data-grid&quot;;
+import api from &quot;../services/api&quot;;
+import ConfirmDialog from &quot;../components/common/ConfirmDialog&quot;;
+
+const emptyForm = { name: &quot;&quot;, email: &quot;&quot;, phone: &quot;&quot;, department: &quot;IT&quot;, salary: &quot;&quot;, joining_date: &quot;&quot; };
+const departments = [&quot;IT&quot;, &quot;HR&quot;, &quot;Finance&quot;, &quot;Sales&quot;, &quot;Marketing&quot;, &quot;Operations&quot;];
+
+export default function Employees() {
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
+  const [search, setSearch] = useState(&quot;&quot;);
+  const [debouncedSearch, setDebouncedSearch] = useState(&quot;&quot;);
+  const [department, setDepartment] = useState(&quot;&quot;);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formErrors, setFormErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [notice, setNotice] = useState({ open: false, message: &quot;&quot;, severity: &quot;success&quot; });
+
+  const notify = (message, severity = &quot;success&quot;) =&gt; setNotice({ open: true, message, severity });
+
+  // Debounce search so the API is not called for every keystroke.
+  useEffect(() =&gt; {
+    const timer = window.setTimeout(() =&gt; {
+      setDebouncedSearch(search);
+      setPaginationModel((prev) =&gt; ({ ...prev, page: 0 }));
+    }, 400);
+    return () =&gt; window.clearTimeout(timer);
+  }, [search]);
+
+  const fetchEmployees = useCallback(async () =&gt; {
+    setLoading(true);
+    try {
+      const { data } = await api.get(&quot;/employees&quot;, { params: {
+        page: paginationModel.page + 1, // Laravel pages start at 1; DataGrid starts at 0.
+        per_page: paginationModel.pageSize,
+        search: debouncedSearch || undefined,
+        department: department || undefined,
+      }});
+      setRows(data.data || []);
+      setRowCount(data.total ?? data.meta?.total ?? 0);
+    } catch (err) {
+      notify(err.response?.data?.message || &quot;Unable to load employees.&quot;, &quot;error&quot;);
+    } finally { setLoading(false); }
+  }, [paginationModel, debouncedSearch, department]);
+
+  useEffect(() =&gt; { fetchEmployees(); }, [fetchEmployees, refreshKey]);
+
+  const openCreate = () =&gt; {
+    setEditingEmployee(null); setForm(emptyForm); setFormErrors({}); setDialogOpen(true);
+  };
+  const openEdit = (employee) =&gt; {
+    setEditingEmployee(employee);
+    setForm({
+      name: employee.name || &quot;&quot;, email: employee.email || &quot;&quot;, phone: employee.phone || &quot;&quot;,
+      department: employee.department || &quot;IT&quot;, salary: employee.salary ?? &quot;&quot;,
+      joining_date: employee.joining_date ? employee.joining_date.slice(0, 10) : &quot;&quot;,
+    });
+    setFormErrors({}); setDialogOpen(true);
+  };
+  const validate = () =&gt; {
+    const errors = {};
+    if (!form.name.trim()) errors.name = &quot;Name is required.&quot;;
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email)) errors.email = &quot;Enter a valid email.&quot;;
+    if (!form.department) errors.department = &quot;Select a department.&quot;;
+    if (form.salary === &quot;&quot; || Number(form.salary) &lt; 0) errors.salary = &quot;Enter a valid salary.&quot;;
+    if (!form.joining_date) errors.joining_date = &quot;Joining date is required.&quot;;
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+  const handleSave = async (event) =&gt; {
+    event.preventDefault();
+    if (!validate()) return;
+    setSaving(true);
+    const payload = { ...form, phone: form.phone || null, salary: Number(form.salary) };
+    try {
+      if (editingEmployee) {
+        await api.put(`/employees/${editingEmployee.id}`, payload);
+        notify(&quot;Employee updated successfully.&quot;);
+      } else {
+        await api.post(&quot;/employees&quot;, payload);
+        notify(&quot;Employee created successfully.&quot;);
+      }
+      setDialogOpen(false);
+      setPaginationModel((prev) =&gt; ({ ...prev, page: 0 }));
+      setRefreshKey((key) =&gt; key + 1);
+    } catch (err) {
+      const backendErrors = err.response?.data?.errors;
+      if (backendErrors) {
+        const mapped = {};
+        Object.entries(backendErrors).forEach(([key, messages]) =&gt; { mapped[key] = messages[0]; });
+        setFormErrors(mapped);
+      }
+      notify(err.response?.data?.message || &quot;Could not save employee.&quot;, &quot;error&quot;);
+    } finally { setSaving(false); }
+  };
+  const handleDelete = async () =&gt; {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/employees/${deleteTarget.id}`);
+      notify(&quot;Employee deleted successfully.&quot;);
+      setDeleteTarget(null);
+      if (rows.length === 1 &amp;&amp; paginationModel.page &gt; 0) {
+        setPaginationModel((prev) =&gt; ({ ...prev, page: prev.page - 1 }));
+      } else setRefreshKey((key) =&gt; key + 1);
+    } catch (err) {
+      notify(err.response?.data?.message || &quot;Could not delete employee.&quot;, &quot;error&quot;);
+    } finally { setDeleting(false); }
+  };
+
+  const columns = useMemo(() =&gt; [
+    { field: &quot;id&quot;, headerName: &quot;ID&quot;, width: 75 },
+    { field: &quot;name&quot;, headerName: &quot;Employee Name&quot;, minWidth: 170, flex: 1 },
+    { field: &quot;email&quot;, headerName: &quot;Email&quot;, minWidth: 200, flex: 1 },
+    { field: &quot;phone&quot;, headerName: &quot;Phone&quot;, minWidth: 130 },
+    { field: &quot;department&quot;, headerName: &quot;Department&quot;, minWidth: 130,
+      renderCell: (params) =&gt; &lt;Chip size=&quot;small&quot; label={params.value || &quot;—&quot;} /&gt; },
+    { field: &quot;salary&quot;, headerName: &quot;Salary&quot;, minWidth: 120,
+      valueFormatter: (value) =&gt; value == null ? &quot;—&quot; : `₹${Number(value).toLocaleString(&quot;en-IN&quot;)}` },
+    { field: &quot;joining_date&quot;, headerName: &quot;Joining Date&quot;, minWidth: 125 },
+    { field: &quot;actions&quot;, type: &quot;actions&quot;, headerName: &quot;Actions&quot;, width: 100,
+      getActions: (params) =&gt; [
+        &lt;GridActionsCellItem key=&quot;edit&quot; icon={&lt;EditRoundedIcon /&gt;} label=&quot;Edit&quot;
+          onClick={() =&gt; openEdit(params.row)} /&gt;,
+        &lt;GridActionsCellItem key=&quot;delete&quot; icon={&lt;DeleteRoundedIcon /&gt;} label=&quot;Delete&quot;
+          onClick={() =&gt; setDeleteTarget(params.row)} showInMenu /&gt;,
+      ] },
+  ], []);
+
+  return &lt;Box&gt;
+    &lt;Stack direction={{ xs: &quot;column&quot;, sm: &quot;row&quot; }} justifyContent=&quot;space-between&quot;
+      alignItems={{ xs: &quot;stretch&quot;, sm: &quot;center&quot; }} spacing={2} sx={{ mb: 3 }}&gt;
+      &lt;Box&gt;&lt;Typography variant=&quot;h4&quot;&gt;Employees&lt;/Typography&gt;
+        &lt;Typography color=&quot;text.secondary&quot;&gt;Create, view, update and delete employees.&lt;/Typography&gt;&lt;/Box&gt;
+      &lt;Button variant=&quot;contained&quot; startIcon={&lt;AddRoundedIcon /&gt;} onClick={openCreate}&gt;Add Employee&lt;/Button&gt;
+    &lt;/Stack&gt;
+
+    &lt;Paper sx={{ p: 2, mb: 2 }}&gt;
+      &lt;Grid container spacing={2}&gt;
+        &lt;Grid size={{ xs: 12, md: 7 }}&gt;
+          &lt;TextField fullWidth size=&quot;small&quot; label=&quot;Search name or email&quot;
+            value={search} onChange={(e) =&gt; setSearch(e.target.value)} /&gt;
+        &lt;/Grid&gt;
+        &lt;Grid size={{ xs: 12, md: 5 }}&gt;
+          &lt;TextField select fullWidth size=&quot;small&quot; label=&quot;Filter by department&quot; value={department}
+            onChange={(e) =&gt; { setDepartment(e.target.value); setPaginationModel((p) =&gt; ({ ...p, page: 0 })); }}&gt;
+            &lt;MenuItem value=&quot;&quot;&gt;All Departments&lt;/MenuItem&gt;
+            {departments.map((item) =&gt; &lt;MenuItem key={item} value={item}&gt;{item}&lt;/MenuItem&gt;)}
+          &lt;/TextField&gt;
+        &lt;/Grid&gt;
+      &lt;/Grid&gt;
+    &lt;/Paper&gt;
+
+    &lt;Paper sx={{ width: &quot;100%&quot;, overflow: &quot;hidden&quot; }}&gt;
+      &lt;DataGrid rows={rows} columns={columns} rowCount={rowCount} loading={loading}
+        paginationMode=&quot;server&quot; paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel} pageSizeOptions={[5, 10, 25, 50]}
+        disableRowSelectionOnClick autoHeight
+        sx={{ border: 0, &quot;&amp; .MuiDataGrid-columnHeaders&quot;: { bgcolor: &quot;#f8fafc&quot; } }} /&gt;
+    &lt;/Paper&gt;
+
+    &lt;Dialog open={dialogOpen} onClose={() =&gt; !saving &amp;&amp; setDialogOpen(false)} maxWidth=&quot;sm&quot; fullWidth&gt;
+      &lt;Box component=&quot;form&quot; onSubmit={handleSave}&gt;
+        &lt;DialogTitle&gt;{editingEmployee ? &quot;Edit Employee&quot; : &quot;Add Employee&quot;}&lt;/DialogTitle&gt;
+        &lt;DialogContent&gt;&lt;Grid container spacing={2} sx={{ pt: 1 }}&gt;
+          &lt;Grid size={{ xs: 12, sm: 6 }}&gt;
+            &lt;TextField label=&quot;Full name&quot; fullWidth required value={form.name}
+              error={!!formErrors.name} helperText={formErrors.name}
+              onChange={(e) =&gt; setForm({ ...form, name: e.target.value })} /&gt;
+          &lt;/Grid&gt;
+          &lt;Grid size={{ xs: 12, sm: 6 }}&gt;
+            &lt;TextField label=&quot;Email&quot; type=&quot;email&quot; fullWidth required value={form.email}
+              error={!!formErrors.email} helperText={formErrors.email}
+              onChange={(e) =&gt; setForm({ ...form, email: e.target.value })} /&gt;
+          &lt;/Grid&gt;
+          &lt;Grid size={{ xs: 12, sm: 6 }}&gt;
+            &lt;TextField label=&quot;Phone&quot; fullWidth value={form.phone}
+              onChange={(e) =&gt; setForm({ ...form, phone: e.target.value })} /&gt;
+          &lt;/Grid&gt;
+          &lt;Grid size={{ xs: 12, sm: 6 }}&gt;
+            &lt;TextField select label=&quot;Department&quot; fullWidth required value={form.department}
+              error={!!formErrors.department} helperText={formErrors.department}
+              onChange={(e) =&gt; setForm({ ...form, department: e.target.value })}&gt;
+              {departments.map((item) =&gt; &lt;MenuItem key={item} value={item}&gt;{item}&lt;/MenuItem&gt;)}
+            &lt;/TextField&gt;
+          &lt;/Grid&gt;
+          &lt;Grid size={{ xs: 12, sm: 6 }}&gt;
+            &lt;TextField label=&quot;Salary (INR)&quot; type=&quot;number&quot; fullWidth required value={form.salary}
+              error={!!formErrors.salary} helperText={formErrors.salary}
+              slotProps={{ htmlInput: { min: 0, step: &quot;0.01&quot; } }}
+              onChange={(e) =&gt; setForm({ ...form, salary: e.target.value })} /&gt;
+          &lt;/Grid&gt;
+          &lt;Grid size={{ xs: 12, sm: 6 }}&gt;
+            &lt;TextField label=&quot;Joining date&quot; type=&quot;date&quot; fullWidth required value={form.joining_date}
+              error={!!formErrors.joining_date} helperText={formErrors.joining_date}
+              slotProps={{ inputLabel: { shrink: true } }}
+              onChange={(e) =&gt; setForm({ ...form, joining_date: e.target.value })} /&gt;
+          &lt;/Grid&gt;
+        &lt;/Grid&gt;&lt;/DialogContent&gt;
+        &lt;DialogActions sx={{ px: 3, pb: 2 }}&gt;
+          &lt;Button onClick={() =&gt; setDialogOpen(false)} disabled={saving}&gt;Cancel&lt;/Button&gt;
+          &lt;Button type=&quot;submit&quot; variant=&quot;contained&quot; disabled={saving}&gt;
+            {saving ? &quot;Saving...&quot; : editingEmployee ? &quot;Update Employee&quot; : &quot;Create Employee&quot;}
+          &lt;/Button&gt;
+        &lt;/DialogActions&gt;
+      &lt;/Box&gt;
+    &lt;/Dialog&gt;
+
+    &lt;ConfirmDialog open={!!deleteTarget} title=&quot;Delete employee?&quot;
+      message={`Are you sure you want to delete ${deleteTarget?.name || &quot;this employee&quot;}? This action cannot be undone.`}
+      onClose={() =&gt; setDeleteTarget(null)} onConfirm={handleDelete} loading={deleting} /&gt;
+    &lt;Snackbar open={notice.open} autoHideDuration={3500}
+      onClose={() =&gt; setNotice((n) =&gt; ({ ...n, open: false }))}
+      anchorOrigin={{ vertical: &quot;bottom&quot;, horizontal: &quot;right&quot; }}&gt;
+      &lt;Alert severity={notice.severity} variant=&quot;filled&quot;
+        onClose={() =&gt; setNotice((n) =&gt; ({ ...n, open: false }))}&gt;{notice.message}&lt;/Alert&gt;
+    &lt;/Snackbar&gt;
+  &lt;/Box&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/App.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import { Navigate, Route, Routes } from &quot;react-router-dom&quot;;
+import ProtectedRoute from &quot;./components/ProtectedRoute&quot;;
+import AdminLayout from &quot;./components/Layout/AdminLayout&quot;;
+import Login from &quot;./pages/Login&quot;;
+import Dashboard from &quot;./pages/Dashboard&quot;;
+import Employees from &quot;./pages/Employees&quot;;
+export default function App() {
+  return &lt;Routes&gt;
+    &lt;Route path=&quot;/login&quot; element={&lt;Login /&gt;} /&gt;
+    &lt;Route element={&lt;ProtectedRoute /&gt;}&gt;
+      &lt;Route element={&lt;AdminLayout /&gt;}&gt;
+        &lt;Route path=&quot;/dashboard&quot; element={&lt;Dashboard /&gt;} /&gt;
+        &lt;Route path=&quot;/employees&quot; element={&lt;Employees /&gt;} /&gt;
+      &lt;/Route&gt;
+    &lt;/Route&gt;
+    &lt;Route path=&quot;/&quot; element={&lt;Navigate to=&quot;/dashboard&quot; replace /&gt;} /&gt;
+    &lt;Route path=&quot;*&quot; element={&lt;Navigate to=&quot;/dashboard&quot; replace /&gt;} /&gt;
+  &lt;/Routes&gt;;
+}</code></pre></section><section class="file"><div class="file-head"><code>src/main.jsx</code><button class="copy" type="button">Copy code</button></div><pre><code>import React from &quot;react&quot;;
+import ReactDOM from &quot;react-dom/client&quot;;
+import { BrowserRouter } from &quot;react-router-dom&quot;;
+import { CssBaseline, ThemeProvider } from &quot;@mui/material&quot;;
+import App from &quot;./App&quot;;
+import theme from &quot;./theme/theme&quot;;
+ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;React.StrictMode&gt;
+    &lt;ThemeProvider theme={theme}&gt;
+      &lt;CssBaseline /&gt;
+      &lt;BrowserRouter&gt;&lt;App /&gt;&lt;/BrowserRouter&gt;
+    &lt;/ThemeProvider&gt;
+  &lt;/React.StrictMode&gt;
+);</code></pre></section><section class="file"><div class="file-head"><code>package.json</code><button class="copy" type="button">Copy code</button></div><pre><code>{
+  &quot;scripts&quot;: { &quot;dev&quot;: &quot;vite&quot;, &quot;build&quot;: &quot;vite build&quot;, &quot;preview&quot;: &quot;vite preview&quot; },
+  &quot;dependencies&quot;: {
+    &quot;@emotion/react&quot;: &quot;^11.14.0&quot;,
+    &quot;@emotion/styled&quot;: &quot;^11.14.0&quot;,
+    &quot;@mui/material&quot;: &quot;^7.3.0&quot;,
+    &quot;@mui/icons-material&quot;: &quot;^7.3.0&quot;,
+    &quot;@mui/x-data-grid&quot;: &quot;^8.0.0&quot;,
+    &quot;axios&quot;: &quot;^1.10.0&quot;,
+    &quot;react&quot;: &quot;^19.0.0&quot;,
+    &quot;react-dom&quot;: &quot;^19.0.0&quot;,
+    &quot;react-router-dom&quot;: &quot;^7.0.0&quot;
+  },
+  &quot;devDependencies&quot;: { &quot;@vitejs/plugin-react&quot;: &quot;^4.4.0&quot;, &quot;vite&quot;: &quot;^6.0.0&quot; }
+}</code></pre></section><section class="file"><div class="file-head"><code>.env</code><button class="copy" type="button">Copy code</button></div><pre><code>VITE_API_BASE_URL=http://127.0.0.1:8000/api</code></pre></section><section class="file"><div class="file-head"><code>index.html</code><button class="copy" type="button">Copy code</button></div><pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;title&gt;Employee Management System&lt;/title&gt;
+  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+  &lt;script type=&quot;module&quot; src=&quot;/src/main.jsx&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></section>
+<h2>6. Run and test</h2>
+<pre><code>npm run dev</code></pre>
+<ol>
+<li>Run Laravel using <code>php artisan serve</code>.</li>
+<li>Check <code>VITE_API_BASE_URL</code> in <code>.env</code>.</li>
+<li>Open the Vite URL, usually <code>http://localhost:5173</code>.</li>
+<li>Sign in using the Super Admin credentials seeded in Laravel.</li>
+<li>Test create, edit, delete, search, department filtering and pagination.</li>
+</ol>
+<h2>7. Common errors</h2>
+<ul>
+<li><strong>401:</strong> verify token generation, Authorization Bearer header and Sanctum middleware.</li>
+<li><strong>422:</strong> compare the React field names with Laravel validation rules and inspect the response <code>errors</code>.</li>
+<li><strong>CORS:</strong> allow the Vite origin in Laravel CORS configuration.</li>
+<li><strong>PowerShell npm.ps1 restriction:</strong> run <code>npm.cmd install</code> or use Command Prompt. You do not need to set an unrestricted execution policy.</li>
+<li><strong>Grid API:</strong> this code uses the modern MUI Grid API (<code>size</code>) and recent MUI X Data Grid versions.</li>
+</ul>
+<div class="callout"><strong>Full-stack request flow:</strong> React page → Axios interceptor → Laravel route → Sanctum authentication → Super Admin middleware → controller validation → MySQL → JSON response → React state → Material UI.</div>
+</main>
+<footer>React + Material UI • Laravel REST API • Full source code reference</footer>
+<script>
+document.querySelectorAll(".copy").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const code = button.closest(".file").querySelector("pre code").innerText;
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = "Copied!";
+      setTimeout(() => button.textContent = "Copy code", 1400);
+    } catch {
+      button.textContent = "Select code to copy";
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,89 +1,259 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Test Guide — Employee Management System</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --paper: #ffffff;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --navy: #14264d;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+    }
 
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/13.5.1/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/13.5.1/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/13.5.1/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+    * {
+      box-sizing: border-box;
+    }
 
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, var(--navy), var(--blue));
+      color: #ffffff;
+      padding: 56px 0 48px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e6edff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: #e3eaff;
+      font-size: 1.05rem;
+    }
+
+    main {
+      flex: 1;
+      padding: 36px 0 56px;
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 18px rgba(23, 32, 51, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #bfdbfe;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.10);
+    }
+
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    .card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .file-name {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--blue-dark);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        padding: 40px 0 34px;
       }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <span class="pill">Machine Test Guide Portal</span>
+      <h1>Employee Management System</h1>
+      <p>Choose a guide below to explore the full-stack Employee Management System documentation, architecture, and source code across different frontend stacks.</p>
     </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
+  </header>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+  <main>
+    <div class="wrap">
+      <h2 class="section-title">Available Guides</h2>
+      <p class="section-subtitle">Select any of the four buttons below to open its corresponding HTML guide.</p>
 
-        try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
-        }
-      });
-    </script>
-  </body>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="badge">Framework-Free Frontend</span>
+            <h2>HTML + CSS + Bootstrap 5</h2>
+            <p>Laravel REST API with HTML5, custom CSS, Bootstrap 5, Vanilla JavaScript Fetch API, and MySQL — no React or frontend framework.</p>
+            <span class="file-name">html_css.html</span>
+          </div>
+          <a class="btn" href="html_css.html">Open HTML &amp; CSS Guide &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="badge">Full-Stack Guide</span>
+            <h2>Laravel + React</h2>
+            <p>Step-by-step full-stack guide using Laravel, PHP, MySQL, React, Axios, and Laravel Sanctum with Super Admin auth and CRUD.</p>
+            <span class="file-name">laravel_react.html</span>
+          </div>
+          <a class="btn" href="laravel_react.html">Open Laravel + React Guide &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="badge">MUI Integration Guide</span>
+            <h2>Laravel + React + Material UI</h2>
+            <p>Complete implementation walkthrough combining a Laravel REST API and Sanctum auth with React.js and Material UI components.</p>
+            <span class="file-name">laravel_react_material.html</span>
+          </div>
+          <a class="btn" href="laravel_react_material.html">Open Laravel + React + MUI Guide &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="badge">Ready-to-Use Code</span>
+            <h2>Material UI Frontend Source Code</h2>
+            <p>Complete React + Material UI frontend source code with folder structure, theme setup, protected routes, and API service files.</p>
+            <span class="file-name">only_material_ui_code.html</span>
+          </div>
+          <a class="btn" href="only_material_ui_code.html">Open Material UI Code &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Employee Management System &mdash; Machine Test Documentation Hub
+  </footer>
+</body>
 </html>
